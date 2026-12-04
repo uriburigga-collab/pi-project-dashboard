@@ -1,0 +1,2927 @@
+<title>성과개선 프로젝트 종합관리</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --navy: #1b2a4a;
+  --navy-2: #24375f;
+  --blue: #2563eb;
+  --blue-soft: #e8efff;
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --border: #dde3ec;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --green: #16a34a;
+  --green-soft: #e7f6ec;
+  --orange: #ea8a0c;
+  --orange-soft: #fdf1e1;
+  --red: #dc2626;
+  --red-soft: #fdeaea;
+  --gray: #94a3b8;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+h1, h2, h3 { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- 상단 바 ---------- */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--navy); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.topbar-inner { max-width: 1600px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { width: 38px; height: 38px; border-radius: 8px; background: var(--blue); display: grid; place-items: center; font-weight: 700; letter-spacing: .5px; }
+.brand h1 { font-size: 18px; }
+.brand-sub { margin: 0; font-size: 12px; color: #b9c4dc; }
+.topbar-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.topbar-meta .muted { color: #b9c4dc; }
+.tabs { max-width: 1600px; margin: 0 auto; padding: 0 24px; display: flex; gap: 4px; }
+.tabs a { color: #c9d3e8; text-decoration: none; padding: 8px 14px; border-bottom: 3px solid transparent; font-size: 13px; }
+.tabs a:hover { color: #fff; border-bottom-color: var(--blue); }
+
+.banner { padding: 10px 24px; font-size: 13px; }
+.banner-warn { background: var(--orange-soft); color: #8a4b00; border-bottom: 1px solid #f3d3a5; }
+
+.container { max-width: 1600px; margin: 0 auto; padding: 20px 24px 40px; }
+.section { margin-bottom: 28px; }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.section-head h2 { font-size: 19px; color: var(--navy); padding-left: 10px; border-left: 4px solid var(--blue); }
+.section-head p { margin: 0; font-size: 13px; }
+
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+.panel h3 { font-size: 14px; color: var(--navy); margin-bottom: 10px; }
+.panel h3 small { font-weight: 400; font-size: 12px; }
+
+/* ---------- KPI 카드 ---------- */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; position: relative; overflow: hidden; }
+.kpi-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent, var(--blue)); }
+.kpi-label { font-size: 13px; color: var(--muted); }
+.kpi-value { font-size: 28px; font-weight: 700; color: var(--navy); line-height: 1.25; margin-top: 4px; font-variant-numeric: tabular-nums; word-break: keep-all; }
+.kpi-value .unit { font-size: 15px; font-weight: 600; margin-left: 2px; color: var(--muted); }
+.kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.kpi-card.is-money .kpi-value { font-size: 24px; }
+
+.chart-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.4fr) minmax(0,1fr); gap: 12px; }
+.chart-grid > .panel, .section > .panel { min-width: 0; }
+.chart-box { position: relative; height: 240px; }
+.chart-box-wide { height: 260px; }
+.gauge-wrap { position: relative; height: 200px; }
+.gauge-label { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; }
+.gauge-label strong { display: block; font-size: 34px; color: var(--navy); font-variant-numeric: tabular-nums; }
+.gauge-label span { font-size: 12px; color: var(--muted); }
+.legend-inline { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+.dot-green { background: var(--green); } .dot-orange { background: var(--orange); } .dot-red { background: var(--red); }
+
+/* ---------- 유형 카드 ---------- */
+.type-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.type-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
+.type-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+.type-card.active { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue) inset; background: var(--blue-soft); }
+.type-card .t-name { font-weight: 700; color: var(--navy); display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.type-card .t-count { font-size: 22px; font-weight: 700; color: var(--blue); }
+.type-card .t-count small { font-size: 12px; color: var(--muted); font-weight: 400; }
+.type-card dl { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; font-size: 12px; }
+.type-card dt { color: var(--muted); }
+.type-card dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.type-card .t-money { font-size: 15px; font-weight: 700; color: var(--navy); margin-top: 6px; text-align: right; }
+
+/* ---------- 진행 바 ---------- */
+.pbar { position: relative; height: 8px; background: #e7ebf1; border-radius: 99px; overflow: hidden; min-width: 70px; }
+.pbar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
+.pbar-cell { display: flex; align-items: center; gap: 6px; }
+.pbar-cell span { min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+.c-green { background: var(--green); } .c-orange { background: var(--orange); } .c-red { background: var(--red); }
+
+/* ---------- 버튼/입력 ---------- */
+.btn { border: 1px solid var(--border); background: #fff; padding: 7px 14px; border-radius: 7px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+.btn:hover { border-color: var(--blue); color: var(--blue); }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+.btn-primary:hover { background: #1d4fd0; color: #fff; }
+.btn-danger { color: var(--red); border-color: #f1c4c4; }
+.btn-danger:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.icon-btn { border: none; background: transparent; font-size: 18px; cursor: pointer; color: var(--muted); }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.dropdown { position: relative; }
+.dropdown-menu { position: absolute; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); z-index: 10; min-width: 200px; padding: 4px; }
+.dropdown-menu button { display: block; width: 100%; text-align: left; border: none; background: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+.dropdown-menu button:hover { background: var(--bg); }
+.dropdown-menu .danger { color: var(--red); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; margin-bottom: 8px; }
+.toolbar input, .toolbar select, .form-grid input, .form-grid select, .form-grid textarea {
+  border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; background: #fff; min-width: 0;
+}
+.toolbar input[type=search] { flex: 1 1 220px; }
+.toolbar #fOwner { flex: 0 1 160px; }
+.toolbar input:focus, .toolbar select:focus, .form-grid :is(input, select, textarea):focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+.list-summary { font-size: 13px; color: var(--muted); margin: 4px 2px 8px; display: flex; gap: 14px; flex-wrap: wrap; }
+.list-summary b { color: var(--navy); }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--blue-soft); color: var(--blue); border-radius: 99px; padding: 1px 8px; font-size: 12px; }
+.chip button { border: none; background: none; cursor: pointer; color: inherit; padding: 0; }
+
+/* ---------- 테이블 ---------- */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: auto; max-height: 70vh; box-shadow: var(--shadow); }
+table.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
+.grid th { position: sticky; top: 0; background: #eef2f8; color: var(--navy); font-weight: 600; text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 1; }
+.grid th.sortable { cursor: pointer; user-select: none; }
+.grid th.sortable:hover { background: #e2e8f3; }
+.grid th .arrow { color: var(--blue); margin-left: 3px; font-size: 11px; }
+.grid td { padding: 8px 10px; border-bottom: 1px solid #edf0f5; white-space: nowrap; vertical-align: middle; }
+.grid td.r, .grid th.r { text-align: right; }
+.grid td.wrap { white-space: normal; min-width: 200px; max-width: 280px; }
+.grid tbody tr { cursor: pointer; }
+.grid tbody tr:hover { background: #f6f8fc; }
+.grid tr.row-under td:first-child { box-shadow: inset 3px 0 0 var(--orange); }
+.grid tr.row-danger td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+.grid .pname { font-weight: 600; color: var(--navy); max-width: 240px; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+
+.badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #eef2f8; color: var(--navy); white-space: nowrap; }
+.badge-sample { background: #f1ecff; color: #6d28d9; }
+.badge-real { background: var(--green-soft); color: var(--green); }
+.st-계획 { background: #eef2f8; color: #475569; }
+.st-진행중 { background: var(--blue-soft); color: var(--blue); }
+.st-완료 { background: var(--green-soft); color: var(--green); }
+.st-지연 { background: var(--red-soft); color: var(--red); }
+.st-보류 { background: #f1f5f9; color: var(--gray); }
+.rate-ok { color: var(--green); font-weight: 700; }
+.rate-warn { color: var(--orange); font-weight: 700; }
+.rate-bad { color: var(--red); font-weight: 700; }
+.na { color: var(--gray); font-style: normal; font-size: 12px; }
+.noeffect { background: var(--red-soft); color: var(--red); }
+.money { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.pager { display: flex; justify-content: center; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
+.pager button { min-width: 34px; padding: 5px 9px; border: 1px solid var(--border); background: #fff; border-radius: 6px; cursor: pointer; }
+.pager button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.pager button:disabled { opacity: .4; cursor: default; }
+
+/* ---------- 모달 ---------- */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 50; display: grid; place-items: center; padding: 20px; }
+.modal-backdrop[hidden] { display: none; }
+.modal { background: #fff; border-radius: 12px; width: min(1080px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.modal-head h2 { font-size: 17px; color: var(--navy); }
+.modal-body { padding: 16px 20px; overflow: auto; }
+.modal-foot { display: flex; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); }
+.spacer { flex: 1; }
+fieldset.fs { border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px 14px; margin: 0 0 12px; }
+fieldset.fs legend { font-weight: 700; color: var(--navy); padding: 0 6px; font-size: 13px; }
+.form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; }
+.form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.form-grid label.span2 { grid-column: span 2; }
+.form-grid label.span4 { grid-column: 1 / -1; }
+.form-grid .req::after { content: " *"; color: var(--red); }
+.form-grid textarea { resize: vertical; min-height: 60px; }
+.form-grid input.invalid, .form-grid select.invalid { border-color: var(--red); background: var(--red-soft); }
+.calc-out { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.calc-out .co { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.calc-out .co span { font-size: 12px; color: var(--muted); display: block; }
+.calc-out .co strong { font-size: 18px; color: var(--navy); font-variant-numeric: tabular-nums; }
+.formula-box { margin-top: 10px; background: #0f1d36; color: #e2e8f0; border-radius: 8px; padding: 10px 14px; font-family: Consolas, "D2Coding", monospace; font-size: 13px; line-height: 1.7; white-space: pre-wrap; word-break: break-all; }
+.formula-box .ok { color: #86efac; } .formula-box .err { color: #fca5a5; }
+.hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.form-errors { color: var(--red); font-size: 13px; margin-bottom: 8px; }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 8px; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 13px; }
+.footer { text-align: center; font-size: 12px; padding-top: 8px; }
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 1400px) {
+  .type-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chart-grid { grid-template-columns: minmax(0, 1fr); }
+  .form-grid, .calc-out { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .topbar-inner, .container, .tabs { padding-left: 16px; padding-right: 16px; }
+  .brand-sub, .topbar-meta #todayLabel { display: none; }
+}
+@media (max-width: 520px) {
+  .kpi-value { font-size: 22px; }
+  .kpi-card.is-money .kpi-value { font-size: 18px; }
+  .form-grid label.span2 { grid-column: 1 / -1; }
+}
+
+/* ---------- 엑셀 업로드 ---------- */
+.btn-accent { border-color: var(--blue); color: var(--blue); font-weight: 600; }
+.imp-modes { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.imp-modes label { display: flex; gap: 6px; align-items: baseline; cursor: pointer; }
+#impColumns .chip { margin: 2px 2px 0 0; background: var(--green-soft); color: var(--green); }
+.issue-list { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow: auto; font-size: 12px; color: #8a4b00; }
+.issue-list li { margin: 1px 0; }
+.drop-overlay { position: fixed; inset: 0; z-index: 70; background: rgba(27, 42, 74, .55); display: grid; place-items: center; padding: 20px; }
+.drop-overlay[hidden] { display: none; }
+.drop-box { background: #fff; border: 3px dashed var(--blue); border-radius: 14px; padding: 40px 56px; text-align: center; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.drop-box strong { font-size: 20px; color: var(--navy); }
+.drop-box span { color: var(--muted); }
+
+/* ---------- 대화상자 · 수정 기록 · 빈 화면 ---------- */
+.dlg-backdrop { z-index: 80; }
+.modal.dlg { width: min(480px, 100%); }
+.dlg-msg { margin: 0; white-space: pre-wrap; line-height: 1.65; }
+.btn-danger-solid { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+.btn-danger-solid:hover { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+.btn:disabled { opacity: .55; cursor: default; }
+.modal-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.modal-meta:empty { display: none; }
+.meta-warn { background: var(--orange-soft); color: #8a4b00; border: 1px solid #f3d3a5; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.meta-hist summary { cursor: pointer; color: var(--blue); }
+.meta-hist ul { margin: 6px 0 0; padding-left: 18px; max-height: 150px; overflow: auto; }
+.empty-start { display: flex; flex-direction: column; align-items: center; gap: 8px; white-space: normal; }
+.empty-start strong { color: var(--navy); font-size: 15px; }
+.empty-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.grid .who { font-weight: 600; color: var(--navy); }
+
+/* 공유 페이지 전용 보정 — 밝은 업무 화면 한 가지 테마로 고정 */
+:root { color-scheme: light; --info-soft: #eaf1ff; }
+html, body { background: var(--bg); color: var(--text); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--navy); }
+.topbar { top: env(safe-area-inset-top, 0px); }
+.topbar-inner, .tabs, .container, .banner {
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+@media (max-width: 900px) {
+  .topbar-inner, .tabs, .container, .banner {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+}
+.toast { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+.banner-info { background: var(--info-soft); color: #1e3a8a; border-bottom: 1px solid #c9d8fb; }
+
+.me-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.12); border-radius: 99px; padding: 2px 10px 2px 2px; font-size: 12px; color: #fff; }
+.me-chip img { width: 22px; height: 22px; border-radius: 50%; }
+
+.recent { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 12px; }
+.recent:empty { display: none; }
+.recent-title { font-weight: 700; color: var(--navy); margin-right: 2px; }
+.recent-item { border: 1px solid var(--border); background: var(--surface); border-radius: 99px; padding: 3px 10px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.recent-item:hover { border-color: var(--blue); }
+.recent-item b { color: var(--navy); }
+.recent-item .pn { color: var(--text); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .type-card { transition: none; } }
+
+</style>
+<header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">PI</span>
+        <div>
+          <h1>성과개선 프로젝트 종합관리</h1>
+          <p class="brand-sub">성과개선팀 · KPI·진행·효과금액 통합 관리</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="me-chip" id="meChip" hidden><img alt=""><span></span></span>
+        <span id="dataModeBadge" class="badge"></span>
+        <span id="todayLabel" class="muted"></span>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a href="#sec-overview">종합 현황</a>
+      <a href="#sec-types">유형별 분석</a>
+      <a href="#sec-list">세부 프로젝트</a>
+    </nav>
+  </header>
+
+  <div id="storageWarning" class="banner banner-warn" hidden>
+    브라우저 저장소(LocalStorage)를 사용할 수 없어 메모리 모드로 동작합니다. 새로고침하면 변경 내용이 사라지므로 JSON 백업을 이용하세요.
+  </div>
+
+  <main class="container">
+    <!-- [상단] 종합 현황 -->
+    <section id="sec-overview" class="section">
+      <div class="section-head">
+        <h2>전체 프로젝트 종합 현황</h2>
+        <p class="muted" id="overviewNote"></p>
+      </div>
+      <div class="kpi-grid" id="kpiCards"></div>
+      <div class="chart-grid">
+        <div class="panel">
+          <h3>전체 평균 진행률</h3>
+          <div class="gauge-wrap">
+            <canvas id="chartGauge"></canvas>
+            <div class="gauge-label"><strong id="gaugeValue">0%</strong><span>평균 진행률</span></div>
+          </div>
+          <div class="legend-inline">
+            <span><i class="dot dot-green"></i>80~100% 정상</span>
+            <span><i class="dot dot-orange"></i>50~79% 중간</span>
+            <span><i class="dot dot-red"></i>0~49% 초기</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>유형별 KPI 목표 대비 실적 <small class="muted">(평균 달성률, 100% = 목표)</small></h3>
+          <div class="chart-box"><canvas id="chartKpi"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>월별 누적 발생효과금액 추이 <small class="muted">(백만원)</small></h3>
+          <div class="chart-box"><canvas id="chartMonthly"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>프로젝트 상태별 비율</h3>
+          <div class="chart-box"><canvas id="chartStatus"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- [중단] 유형별 분석 -->
+    <section id="sec-types" class="section">
+      <div class="section-head">
+        <h2>프로젝트 유형별 성과 분석</h2>
+        <p class="muted">카드를 클릭하면 아래 목록이 해당 유형으로 필터링됩니다.</p>
+      </div>
+      <div class="type-grid" id="typeCards"></div>
+      <div class="panel">
+        <h3>유형별 발생효과금액 비교 <small class="muted">(백만원)</small></h3>
+        <div class="chart-box chart-box-wide"><canvas id="chartTypeEffect"></canvas></div>
+      </div>
+    </section>
+
+    <!-- [하단] 세부 리스트 -->
+    <section id="sec-list" class="section">
+      <div class="section-head">
+        <h2>세부 프로젝트 관리</h2>
+        <div class="actions">
+          <button class="btn btn-primary" id="btnAdd">+ 신규 등록</button>
+          <button class="btn btn-accent" id="btnImport" title="엑셀 파일을 선택하거나 화면에 끌어다 놓으세요">엑셀 업로드</button>
+          <input type="file" id="fileImport" accept=".xlsx,.xlsm,.xls,.csv" hidden>
+          <button class="btn" id="btnTemplate">업로드 양식</button>
+          <button class="btn" id="btnExcel">엑셀 다운로드</button>
+          <button class="btn" id="btnBackup">JSON 백업</button>
+          <button class="btn" id="btnRestore">JSON 복원</button>
+          <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+          <div class="dropdown">
+            <button class="btn" id="btnDataMenu">데이터 관리 ▾</button>
+            <div class="dropdown-menu" id="dataMenu" hidden>
+              <button data-act="deleteSamples">샘플 데이터만 삭제</button>
+              <button data-act="resetSamples">샘플 100건 넣기 (기존 샘플 교체)</button>
+              <button data-act="deleteAll" data-admin class="danger">전체 데이터 삭제</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="fSearch" placeholder="ID · 프로젝트명 · 담당팀 · KPI 검색">
+        <input type="search" id="fOwner" placeholder="담당자 검색">
+        <select id="fType"><option value="">전체 유형</option></select>
+        <select id="fStatus"><option value="">전체 상태</option></select>
+        <select id="fSource">
+          <option value="">샘플+실제</option>
+          <option value="real">실제 데이터</option>
+          <option value="sample">샘플 데이터</option>
+        </select>
+        <select id="fFlag">
+          <option value="">전체</option>
+          <option value="under">목표 미달</option>
+          <option value="noEffect">효과 없음(개선수치≤0)</option>
+          <option value="missing">KPI 미입력</option>
+        </select>
+        <button class="btn btn-ghost" id="btnResetFilter">필터 초기화</button>
+      </div>
+      <div class="recent" id="recentChanges"></div>
+      <div class="list-summary" id="listSummary"></div>
+
+      <div class="table-wrap">
+        <table class="grid" id="projectTable">
+          <thead><tr id="tableHead"></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <footer class="footer muted">
+      이 페이지를 연 동료 모두가 같은 데이터를 봅니다. 저장하면 다른 사람 화면에도 바로 반영되고, 프로젝트마다 마지막 수정자와 수정 기록이 남습니다.
+    </footer>
+  </main>
+
+  <!-- 등록/수정 모달 -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">프로젝트 등록</h2>
+        <button class="icon-btn" id="modalClose" aria-label="닫기">✕</button>
+      </div>
+      <form id="projectForm" class="modal-body" novalidate></form>
+      <div class="modal-foot">
+        <button class="btn btn-danger" id="btnDelete" type="button">삭제</button>
+        <span class="spacer"></span>
+        <button class="btn" id="btnCancel" type="button">취소</button>
+        <button class="btn btn-primary" id="btnSave" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 엑셀 업로드 미리보기 -->
+  <div class="modal-backdrop" id="importModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+      <div class="modal-head">
+        <h2 id="impTitle">엑셀 업로드 — 적용 전 확인</h2>
+        <button class="icon-btn" id="impClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="calc-out" id="impSummary" style="margin-top:0"></div>
+        <fieldset class="fs" style="margin-top:12px"><legend>적용 방식</legend>
+          <div class="imp-modes">
+            <label><input type="radio" name="impMode" value="merge"> <b>병합</b> — 기존 데이터 유지, 같은 ID는 엑셀 내용으로 갱신, 나머지는 추가</label>
+            <label><input type="radio" name="impMode" value="replaceSamples"> <b>샘플 삭제 후 추가</b> — 샘플 데이터만 지우고 실제 데이터는 유지</label>
+            <label><input type="radio" name="impMode" value="replace"> <b>전체 교체</b> — 기존 데이터를 모두 지우고 엑셀 내용으로 바꿈</label>
+          </div>
+        </fieldset>
+        <fieldset class="fs"><legend>열 자동 매칭</legend><div id="impColumns"></div></fieldset>
+        <fieldset class="fs"><legend>검증 결과</legend><div id="impIssues"></div></fieldset>
+        <fieldset class="fs"><legend>미리보기 (자동 계산 결과 포함)</legend><div class="table-wrap" style="max-height:280px" id="impPreview"></div></fieldset>
+      </div>
+      <div class="modal-foot">
+        <span class="hint" style="margin:0">적용하면 KPI 개선수치·달성률·효과금액과 대시보드가 바로 다시 계산됩니다.</span>
+        <span class="spacer"></span>
+        <button class="btn" id="btnImpCancel" type="button">취소</button>
+        <button class="btn btn-primary" id="btnImpApply" type="button">적용</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drop-overlay" id="dropOverlay" hidden>
+    <div class="drop-box">
+      <strong>여기에 파일을 놓으세요</strong>
+      <span>엑셀(.xlsx·.xls·.csv) → 프로젝트 업로드 / JSON → 백업 복원</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ===== js/ui.js ===== */
+/*
+ * 화면 안 대화상자와 파일 저장.
+ * 브라우저 기본 alert/confirm 대신 사용한다(공유 페이지에서는 기본 대화상자가 막혀 있음).
+ */
+window.App = window.App || {};
+App.ui = (function () {
+  let host = null, resolver = null;
+
+  function ensure() {
+    if (host) return host;
+    host = document.createElement('div');
+    host.className = 'modal-backdrop dlg-backdrop';
+    host.hidden = true;
+    host.innerHTML = `<div class="modal dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <div class="modal-head"><h2 id="dlgTitle"></h2></div>
+      <div class="modal-body"><p class="dlg-msg" id="dlgMsg"></p></div>
+      <div class="modal-foot" id="dlgFoot"></div></div>`;
+    document.body.appendChild(host);
+    host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); finish(null); } });
+    return host;
+  }
+
+  function finish(v) {
+    if (!host) return;
+    host.hidden = true;
+    const r = resolver; resolver = null;
+    if (r) r(v);
+  }
+
+  /** 버튼 여러 개 중 하나 선택 → 선택한 value, 닫으면 null */
+  function choose(message, buttons, title) {
+    ensure();
+    if (resolver) finish(null);
+    host.querySelector('#dlgTitle').textContent = title || '확인';
+    host.querySelector('#dlgMsg').textContent = message;
+    const foot = host.querySelector('#dlgFoot');
+    foot.innerHTML = '';
+    const sp = document.createElement('span'); sp.className = 'spacer'; foot.appendChild(sp);
+    buttons.forEach(b => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'btn' + (b.primary ? ' btn-primary' : '') + (b.danger ? ' btn-danger-solid' : '');
+      el.textContent = b.label;
+      el.addEventListener('click', () => finish(b.value));
+      foot.appendChild(el);
+    });
+    host.hidden = false;
+    const focusBtn = foot.querySelector('.btn-primary, .btn-danger-solid') || foot.querySelector('button');
+    setTimeout(() => focusBtn && focusBtn.focus(), 0);
+    return new Promise(res => { resolver = res; });
+  }
+
+  async function confirm(message, opts) {
+    opts = opts || {};
+    const v = await choose(message, [
+      { label: opts.cancel || '취소', value: false },
+      { label: opts.ok || '확인', value: true, primary: !opts.danger, danger: !!opts.danger }
+    ], opts.title);
+    return v === true;
+  }
+
+  function alert(message, title) {
+    return choose(message, [{ label: '확인', value: true, primary: true }], title || '알림');
+  }
+
+  return { choose, confirm, alert };
+})();
+
+/** 파일 저장 — 로컬 실행은 브라우저 다운로드, 공유 페이지는 shared-boot.js 가 바꿔 끼운다 */
+App.saveFile = async function (filename, data, mime) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: mime || 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return true;
+};
+
+/** 엑셀 저장도 App.saveFile 을 거치게 한다 */
+App.saveWorkbook = function (wb, filename) {
+  const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+  return App.saveFile(filename, new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+};
+
+/** 수정 기록: 바뀐 항목 이름을 모아 history 끝에 추가(최근 20건 유지) */
+App.FIELD_LABELS = {
+  name: '프로젝트명', team: '담당팀', type: '유형', owner: '담당자', startDate: '시작일', endDate: '완료 예정일',
+  kpiName: 'KPI 항목', kpiUnit: 'KPI 단위', kpiDirection: 'KPI 유형', baseline: '기준값', target: 'KPI 목표', actual: 'KPI 실적',
+  unitValue: '단위당 효과금액', annualQty: '연간 적용 수량', formulaType: '산출식 유형', customFormula: '산출식',
+  p1: '변수1', p2: '변수2', p3: '변수3', effectPeriod: '산출 기간', periodNote: '산출 기간 설명',
+  progress: '진행률', status: '상태', activities: '주요 추진내용', remarks: '비고', isSample: '데이터 구분'
+};
+App.makeHistory = function (old, next, action, by, at) {
+  const prev = old && Array.isArray(old.history) ? old.history : [];
+  let fields = [];
+  if (old) fields = Object.keys(App.FIELD_LABELS).filter(k => String(old[k] == null ? '' : old[k]) !== String(next[k] == null ? '' : next[k])).map(k => App.FIELD_LABELS[k]);
+  if (old && !fields.length && action === '수정') return prev;   // 바뀐 것이 없으면 기록하지 않음
+  const entry = { at, by: by || null, action, fields: fields.slice(0, 12) };
+  return prev.concat([entry]).slice(-20);
+};
+
+/** 사람 이름 표시 — 로컬은 이름 정보가 없음, 공유 페이지에서 채워짐 */
+App.people = App.people || { name: () => '' };
+
+/* ===== js/config.js ===== */
+/* 공통 설정: 유형·상태·산출식 템플릿·색상 기준 */
+window.App = window.App || {};
+
+App.config = {
+  STORAGE_KEY: 'pi-projects-v1',
+  SCHEMA_VERSION: 1,
+  PAGE_SIZE: 20,
+
+  TYPES: ['생산성 향상', '품질 개선', '원가 절감', '에너지 절감', '설비 효율 개선', '안전 및 환경 개선', '기타'],
+  STATUSES: ['계획', '진행 중', '완료', '지연', '보류'],
+  DIRECTIONS: ['증가형', '감소형'],
+  PERIODS: ['연간 환산', '실적 기간'],
+
+  /* 진행률 색상 구간 */
+  progressClass(p) {
+    if (p == null) return 'c-red';
+    if (p >= 80) return 'c-green';
+    if (p >= 50) return 'c-orange';
+    return 'c-red';
+  },
+  progressLabel(p) {
+    if (p >= 80) return '정상 진행';
+    if (p >= 50) return '중간 진행';
+    return '초기 진행';
+  },
+  /* 달성률 색상: 100% 이상 정상, 50~99 주의, 50 미만 위험 */
+  rateClass(r) {
+    if (r == null) return '';
+    if (r >= 100) return 'rate-ok';
+    if (r >= 50) return 'rate-warn';
+    return 'rate-bad';
+  },
+
+  /*
+   * 효과금액 산출식 템플릿.
+   * 사용 가능한 변수: 개선수치, 기준값, 목표, 실적, 단가, 수량, 변수1, 변수2, 변수3
+   * labels: 폼에서 '단가'·'수량'·'변수n' 입력칸에 표시할 의미
+   */
+  FORMULAS: {
+    default: {
+      name: '기본식',
+      expr: '개선수치 × 단가 × 수량',
+      desc: 'KPI 개선수치 × 단위당 효과금액 × 연간 적용 수량',
+      labels: { 단가: '단위당 효과금액(원)', 수량: '연간 적용 수량' }
+    },
+    cost: {
+      name: '원가 절감',
+      expr: '개선수치 × 수량',
+      desc: '절감 단가(=KPI 개선수치, 원/개) × 연간 생산량',
+      labels: { 수량: '연간 생산량' }
+    },
+    energy: {
+      name: '에너지 절감',
+      expr: '개선수치 × 단가 × 수량',
+      desc: '에너지 절감량(=KPI 개선수치) × 에너지 단가 × 연간 적용 횟수',
+      labels: { 단가: '에너지 단가(원/단위)', 수량: '연간 적용 횟수' }
+    },
+    productivity: {
+      name: '생산성 향상',
+      expr: '개선수치 × 단가 × 수량',
+      desc: '생산성 개선수치 × 시간당 가치 × 연간 적용 시간',
+      labels: { 단가: '시간당 가치(원)', 수량: '연간 적용 시간' }
+    },
+    defect: {
+      name: '불량률 개선',
+      expr: '개선수치 ÷ 100 × 수량 × 단가',
+      desc: '불량률 개선수치(%p→비율) × 연간 생산량 × 불량 1건당 손실금액',
+      labels: { 단가: '불량 1건당 손실금액(원)', 수량: '연간 생산량' }
+    },
+    custom: {
+      name: '사용자 정의',
+      expr: '',
+      desc: '변수와 + − × ÷ ( ) 를 조합해 직접 입력',
+      labels: { 단가: '단가', 수량: '수량' }
+    }
+  },
+  FORMULA_VARS: ['개선수치', '기준값', '목표', '실적', '단가', '수량', '변수1', '변수2', '변수3'],
+
+  /* 차트/유형 색상 (유형 순서와 동일) */
+  TYPE_COLORS: ['#2563eb', '#0ea5e9', '#1b2a4a', '#16a34a', '#7c3aed', '#ea8a0c', '#94a3b8'],
+  STATUS_COLORS: { '계획': '#94a3b8', '진행 중': '#2563eb', '완료': '#16a34a', '지연': '#dc2626', '보류': '#cbd5e1' }
+};
+
+/* ===== js/formula.js ===== */
+/*
+ * 안전한 산출식 계산기 (eval 미사용)
+ * 문법: 숫자, 허용 변수, + - * / × ÷ ( ), 단항 부호
+ */
+App.formula = (function () {
+  const OPS = { '+': '+', '-': '-', '−': '-', '*': '*', '×': '*', 'x': null, '/': '/', '÷': '/' };
+
+  function tokenize(src) {
+    const vars = App.config.FORMULA_VARS.slice().sort((a, b) => b.length - a.length);
+    const tokens = [];
+    let i = 0;
+    while (i < src.length) {
+      const ch = src[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (/[0-9.]/.test(ch)) {
+        let j = i;
+        while (j < src.length && /[0-9.,]/.test(src[j])) j++;
+        const raw = src.slice(i, j).replace(/,/g, '');
+        if (!/^\d*\.?\d+$|^\d+\.$/.test(raw)) throw new Error(`숫자 형식 오류: ${src.slice(i, j)}`);
+        tokens.push({ t: 'num', v: parseFloat(raw) });
+        i = j; continue;
+      }
+      if (ch === '(' || ch === ')') { tokens.push({ t: ch }); i++; continue; }
+      if (OPS[ch]) { tokens.push({ t: 'op', v: OPS[ch] }); i++; continue; }
+      const name = vars.find(v => src.startsWith(v, i));
+      if (name) { tokens.push({ t: 'var', v: name }); i += name.length; continue; }
+      throw new Error(`허용되지 않는 문자/변수: "${src.slice(i, i + 6)}"`);
+    }
+    return tokens;
+  }
+
+  function parse(tokens, scope) {
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const missing = new Set();
+
+    function expr() {
+      let v = term();
+      while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+        const op = tokens[pos++].v; const r = term();
+        v = op === '+' ? v + r : v - r;
+      }
+      return v;
+    }
+    function term() {
+      let v = unary();
+      while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/')) {
+        const op = tokens[pos++].v; const r = unary();
+        if (op === '/') { if (r === 0) throw new Error('0으로 나눌 수 없습니다'); v = v / r; }
+        else v = v * r;
+      }
+      return v;
+    }
+    function unary() {
+      if (peek() && peek().t === 'op' && (peek().v === '-' || peek().v === '+')) {
+        const op = tokens[pos++].v; const v = unary();
+        return op === '-' ? -v : v;
+      }
+      return primary();
+    }
+    function primary() {
+      const tk = tokens[pos++];
+      if (!tk) throw new Error('식이 불완전합니다');
+      if (tk.t === 'num') return tk.v;
+      if (tk.t === 'var') {
+        const val = scope[tk.v];
+        if (val == null || Number.isNaN(val)) { missing.add(tk.v); return 0; }
+        return val;
+      }
+      if (tk.t === '(') {
+        const v = expr();
+        if (!peek() || peek().t !== ')') throw new Error('괄호가 닫히지 않았습니다');
+        pos++; return v;
+      }
+      throw new Error('식 구성 오류');
+    }
+
+    const v = expr();
+    if (pos < tokens.length) throw new Error('식 끝에 해석할 수 없는 항목이 있습니다');
+    return { value: v, missing: [...missing] };
+  }
+
+  /** 식 계산 → { value, error, missing[] } */
+  function evaluate(src, scope) {
+    if (!src || !String(src).trim()) return { value: null, error: '산출식이 비어 있습니다', missing: [] };
+    try {
+      const r = parse(tokenize(String(src)), scope);
+      if (r.missing.length) return { value: null, error: null, missing: r.missing };
+      return { value: r.value, error: null, missing: [] };
+    } catch (e) {
+      return { value: null, error: e.message, missing: [] };
+    }
+  }
+
+  /** 변수 자리에 실제 값을 넣은 표시용 문자열 */
+  function substitute(src, scope, fmt) {
+    try {
+      return tokenize(String(src)).map(tk => {
+        if (tk.t === 'num') return fmt(tk.v);
+        if (tk.t === 'var') return scope[tk.v] == null ? `[${tk.v} 미입력]` : fmt(scope[tk.v]);
+        if (tk.t === 'op') return { '*': '×', '/': '÷', '+': '+', '-': '−' }[tk.v];
+        return tk.t;
+      }).join(' ').replace(/\( /g, '(').replace(/ \)/g, ')');
+    } catch (e) { return src; }
+  }
+
+  function validate(src) {
+    try { tokenize(String(src || '')); parse(tokenize(String(src || '')), {}); return null; }
+    catch (e) { return e.message; }
+  }
+
+  return { evaluate, substitute, validate };
+})();
+
+/* ===== js/calc.js ===== */
+/* KPI·효과금액·상태 계산 (저장하지 않고 항상 재계산) */
+App.calc = (function () {
+  const C = App.config;
+
+  const num = v => (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) ? null : Number(v);
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /** ① KPI 개선수치 */
+  function improvement(p) {
+    const b = num(p.baseline), a = num(p.actual);
+    if (b == null || a == null) return null;
+    return round(p.kpiDirection === '감소형' ? b - a : a - b, 6);
+  }
+
+  /** ② KPI 목표 달성률(%) — 100% 초과값도 그대로 */
+  function achievement(p) {
+    const b = num(p.baseline), a = num(p.actual), t = num(p.target);
+    if (b == null || a == null || t == null) return null;
+    const denom = p.kpiDirection === '감소형' ? b - t : t - b;
+    if (denom === 0) return null;
+    const nume = p.kpiDirection === '감소형' ? b - a : a - b;
+    return round(nume / denom * 100, 1);
+  }
+
+  /** 산출식 문자열(템플릿 or 사용자 정의) */
+  function formulaExpr(p) {
+    if (p.formulaType === 'custom') return p.customFormula || '';
+    return (C.FORMULAS[p.formulaType] || C.FORMULAS.default).expr;
+  }
+
+  function scopeOf(p, imp) {
+    return {
+      '개선수치': imp, '기준값': num(p.baseline), '목표': num(p.target), '실적': num(p.actual),
+      '단가': num(p.unitValue), '수량': num(p.annualQty),
+      '변수1': num(p.p1), '변수2': num(p.p2), '변수3': num(p.p3)
+    };
+  }
+
+  /**
+   * ③ 발생효과금액
+   * state: ok | noEffect(개선수치≤0) | missing(입력값 부족) | error(산출식 오류)
+   */
+  function effect(p) {
+    const imp = improvement(p);
+    const expr = formulaExpr(p);
+    const scope = scopeOf(p, imp);
+    if (imp == null) return { amount: null, state: 'missing', expr, scope, missing: ['개선수치(기준값/실적)'] };
+    const r = App.formula.evaluate(expr, scope);
+    if (r.error) return { amount: null, state: 'error', expr, scope, error: r.error };
+    if (r.missing.length) return { amount: null, state: 'missing', expr, scope, missing: r.missing };
+    if (imp <= 0) return { amount: 0, state: 'noEffect', expr, scope, raw: r.value };
+    return { amount: Math.round(r.value), state: 'ok', expr, scope };
+  }
+
+  /** 완료 예정일 경과 + 미완료 → 자동 지연 */
+  function displayStatus(p, today) {
+    today = today || todayStr();
+    if (p.status !== '완료' && p.status !== '보류' && p.endDate && p.endDate < today) {
+      return { status: '지연', auto: p.status !== '지연' };
+    }
+    return { status: p.status, auto: false };
+  }
+
+  /** 화면용 확장 객체 */
+  function enrich(p, today) {
+    const imp = improvement(p);
+    const rate = achievement(p);
+    const eff = effect(p);
+    const ds = displayStatus(p, today);
+    return Object.assign({}, p, {
+      _imp: imp, _rate: rate, _eff: eff, _amount: eff.amount,
+      _status: ds.status, _autoDelay: ds.auto,
+      _under: rate != null && rate < 100
+    });
+  }
+
+  function round(v, d) { const m = Math.pow(10, d); return Math.round(v * m) / m; }
+
+  /* ---------- 포맷 ---------- */
+  function won(v) { return v == null ? '-' : Math.round(v).toLocaleString('ko-KR') + '원'; }
+  function fmtNum(v, d) {
+    if (v == null) return '-';
+    return Number(v).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 2 : d });
+  }
+  /** 억/만 단위 보조 표기 */
+  function wonShort(v) {
+    if (v == null) return '-';
+    const a = Math.abs(v), s = v < 0 ? '-' : '';
+    if (a >= 1e8) return s + (a / 1e8).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '억원';
+    if (a >= 1e4) return s + Math.round(a / 1e4).toLocaleString('ko-KR') + '만원';
+    return s + Math.round(a).toLocaleString('ko-KR') + '원';
+  }
+  function pct(v, d) { return v == null ? '-' : fmtNum(v, d == null ? 1 : d) + '%'; }
+
+  /* ---------- 집계 ---------- */
+  function summarize(list) {
+    const n = list.length;
+    const by = s => list.filter(p => p._status === s).length;
+    const rated = list.filter(p => p._rate != null);
+    const achieved = rated.filter(p => p._rate >= 100).length;
+    const amounts = list.filter(p => p._amount != null);
+    const total = amounts.reduce((s, p) => s + p._amount, 0);
+    return {
+      count: n,
+      planned: by('계획'), active: by('진행 중'), done: by('완료'), delayed: by('지연'), hold: by('보류'),
+      autoDelayed: list.filter(p => p._autoDelay).length,
+      avgProgress: n ? list.reduce((s, p) => s + (num(p.progress) || 0), 0) / n : 0,
+      avgRate: rated.length ? rated.reduce((s, p) => s + p._rate, 0) / rated.length : null,
+      ratedCount: rated.length, achievedCount: achieved,
+      achievedPct: rated.length ? achieved / rated.length * 100 : null,
+      totalEffect: total,
+      avgEffect: amounts.length ? total / amounts.length : 0,
+      effectCount: amounts.length,
+      noEffect: list.filter(p => p._eff.state === 'noEffect').length,
+      missingEffect: list.filter(p => p._eff.state === 'missing' || p._eff.state === 'error').length
+    };
+  }
+
+  /**
+   * 월별 효과금액: 각 프로젝트 효과금액을 시작월~min(완료예정월, 이번 달)에 균등 배분 후 누적.
+   * (월별 실적 입력이 없으므로 추정치임을 화면에 명시)
+   */
+  function monthlySeries(list) {
+    const tm = todayStr().slice(0, 7);
+    const buckets = {};
+    let minM = null;
+    list.forEach(p => {
+      if (!p._amount || !p.startDate) return;
+      const s = p.startDate.slice(0, 7);
+      let e = (p.endDate || tm).slice(0, 7);
+      if (e > tm) e = tm;
+      if (s > e) return;
+      const months = monthRange(s, e);
+      const share = p._amount / months.length;
+      months.forEach(m => { buckets[m] = (buckets[m] || 0) + share; });
+      if (!minM || s < minM) minM = s;
+    });
+    if (!minM) return { labels: [], monthly: [], cumulative: [] };
+    let labels = monthRange(minM, tm);
+    if (labels.length > 24) labels = labels.slice(-24);
+    let acc = Object.keys(buckets).filter(m => m < labels[0]).reduce((s, m) => s + buckets[m], 0);
+    const monthly = [], cumulative = [];
+    labels.forEach(m => { const v = buckets[m] || 0; acc += v; monthly.push(v); cumulative.push(acc); });
+    return { labels, monthly, cumulative };
+  }
+
+  function monthRange(s, e) {
+    const out = [];
+    let [y, m] = s.split('-').map(Number);
+    const [ey, em] = e.split('-').map(Number);
+    while (y < ey || (y === ey && m <= em)) {
+      out.push(`${y}-${String(m).padStart(2, '0')}`);
+      m++; if (m > 12) { m = 1; y++; }
+    }
+    return out;
+  }
+
+  return { num, todayStr, improvement, achievement, effect, formulaExpr, displayStatus, enrich,
+           won, wonShort, fmtNum, pct, summarize, monthlySeries };
+})();
+
+/* ===== js/sample.js ===== */
+/*
+ * 샘플 데이터 100건 생성 (시드 고정 → 매번 같은 구성, 날짜는 오늘 기준 상대값)
+ * 모든 샘플은 isSample: true 로 실제 데이터와 구분된다.
+ */
+App.sample = (function () {
+  function rng(seed) { // mulberry32
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  const LINES = ['냉연 1라인', '냉연 2라인', '도금 1라인', '압연 2공장', '조립 A라인', '가공 B동', '포장라인', '열처리로 3호기', '용접 셀', '정정라인', '유틸리티동', '물류센터'];
+  const OWNERS = ['김민수', '이서연', '박지훈', '최유진', '정다은', '강도윤', '조은비', '윤성호', '장예린', '임재현', '한지우', '송태경'];
+
+  /* 유형별 KPI 템플릿: [KPI명, 단위, 방향, 기준값 범위, 소수자리, 산출식, 단가 범위, 수량 범위, 이름, 팀, 추진내용, (사용자정의식)] */
+  const KPIS = {
+    '생산성 향상': [
+      ['시간당 생산량', 'EA/h', '증가형', [80, 220], 0, 'productivity', [500, 2000], [4000, 6000], '{line} 시간당 생산량 향상', '공정기술팀', '병목공정 분석 및 라인밸런싱, 공정 간 대기시간 축소'],
+      ['사이클타임', '초', '감소형', [40, 120], 1, 'default', [5, 20], [300000, 1200000], '{line} 사이클타임 단축', '생산1팀', '작업동작 분석(MOST), 지그 개선 및 자동 투입장치 설치'],
+      ['인당 생산성', '톤/인·일', '증가형', [8, 20], 1, 'productivity', [200000, 400000], [250, 300], '{line} 인당 생산성 향상', '생산2팀', '다공정 담당제 도입 및 작업표준서 재정립']
+    ],
+    '품질 개선': [
+      ['불량률', '%', '감소형', [1.5, 6], 2, 'defect', [5000, 30000], [200000, 1000000], '{line} 불량률 저감', '품질보증팀', '불량 유형 파레토 분석, 원인별 대책 수립 및 검사기준 강화'],
+      ['고객 클레임', '건/년', '감소형', [20, 60], 0, 'default', [1000000, 5000000], [1, 1], '{line} 고객 클레임 감소', '품질보증팀', '클레임 재발방지 8D 운영 및 출하검사 체크리스트 개선'],
+      ['재작업 시간', '시간/월', '감소형', [80, 300], 0, 'custom', [35000, 50000], [1, 1], '{line} 재작업 시간 단축', '생산1팀', '초품 검사 강화 및 공정 내 품질 확인 포인트 추가', '개선수치 × 12 × 단가']
+    ],
+    '원가 절감': [
+      ['제품 단위당 원가', '원/개', '감소형', [1500, 12000], 0, 'cost', [0, 0], [50000, 400000], '{line} 제품 단위원가 절감', '원가기획팀', 'VE 활동 및 부자재 사양 최적화, 공급사 단가 재협상'],
+      ['원재료 투입 단가', '원/kg', '감소형', [800, 3000], 0, 'cost', [0, 0], [100000, 500000], '{line} 원재료 투입단가 절감', '원가기획팀', '대체 원료 검증 및 수율 개선으로 투입량 절감'],
+      ['소모품 사용 비용', '원/톤', '감소형', [3000, 9000], 0, 'cost', [0, 0], [20000, 80000], '{line} 소모품 비용 절감', '생산2팀', '소모품 수명관리 체계 구축 및 재생 사용']
+    ],
+    '에너지 절감': [
+      ['월 전력 사용량', 'MWh/월', '감소형', [300, 1500], 0, 'energy', [120000, 160000], [12, 12], '{line} 전력 사용량 절감', '에너지환경팀', '고효율 모터·인버터 교체, 비가동 시간 대기전력 차단'],
+      ['LNG 사용량', '천㎥/월', '감소형', [50, 300], 1, 'energy', [600000, 900000], [12, 12], '{line} LNG 사용량 절감', '에너지환경팀', '버너 공연비 최적화 및 폐열 회수 설비 적용'],
+      ['스팀 사용량', '톤/월', '감소형', [400, 2000], 0, 'energy', [25000, 40000], [12, 12], '{line} 스팀 사용량 절감', '설비기술팀', '스팀트랩 점검 및 배관 보온 보강']
+    ],
+    '설비 효율 개선': [
+      ['설비종합효율(OEE)', '%', '증가형', [55, 75], 1, 'default', [2000000, 8000000], [1, 1], '{line} 설비종합효율 향상', '설비기술팀', '6대 로스 분석, 순간정지 원인 제거 및 셋업시간 단축'],
+      ['설비 고장시간', '시간/월', '감소형', [20, 80], 1, 'custom', [300000, 1000000], [1, 1], '{line} 설비 고장시간 감소', '설비기술팀', '예지보전 센서 설치 및 PM 주기 재설정', '개선수치 × 12 × 단가'],
+      ['평균고장간격(MTBF)', '시간', '증가형', [100, 400], 0, 'default', [50000, 200000], [1, 1], '{line} MTBF 향상', '설비기술팀', '고장 이력 분석 기반 취약부품 개선']
+    ],
+    '안전 및 환경 개선': [
+      ['폐기물 발생량', '톤/월', '감소형', [30, 200], 1, 'default', [150000, 300000], [12, 12], '{line} 폐기물 발생량 감축', '안전환경팀', '분리배출 체계 개선 및 스크랩 재활용 확대'],
+      ['산업재해 건수', '건/년', '감소형', [3, 12], 0, 'default', [10000000, 30000000], [1, 1], '{line} 산업재해 예방', '안전환경팀', '위험성평가 재실시, 끼임 방지 인터록 설치'],
+      ['용수 사용량', '톤/월', '감소형', [2000, 10000], 0, 'default', [1000, 2000], [12, 12], '{line} 용수 사용량 절감', '안전환경팀', '냉각수 재순환 및 누수 개소 정비']
+    ],
+    '기타': [
+      ['업무처리 리드타임', '일', '감소형', [5, 20], 1, 'default', [200000, 1000000], [50, 300], '{line} 업무처리 리드타임 단축', '경영혁신팀', '결재·보고 프로세스 간소화 및 RPA 적용'],
+      ['재고 회전일수', '일', '감소형', [30, 90], 0, 'default', [500000, 2000000], [1, 1], '{line} 재고 회전일수 단축', '물류팀', '안전재고 기준 재설정 및 FIFO 관리 강화']
+    ]
+  };
+  const COUNTS = { '생산성 향상': 18, '품질 개선': 17, '원가 절감': 17, '에너지 절감': 14, '설비 효율 개선': 14, '안전 및 환경 개선': 12, '기타': 8 };
+
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
+  function generate() {
+    const r = rng(20261203);
+    const between = (a, b) => a + (b - a) * r();
+    const int = (a, b) => Math.floor(between(a, b + 1));
+    const pick = arr => arr[Math.floor(r() * arr.length)];
+    const roundTo = (v, d) => { const m = Math.pow(10, d); return Math.round(v * m) / m; };
+    const roundNice = v => { if (v <= 0) return 0; const mag = Math.pow(10, Math.max(0, Math.floor(Math.log10(v)) - 1)); return Math.round(v / mag) * mag; };
+
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const now = new Date().toISOString();
+    const list = [];
+    let seq = 1;
+
+    App.config.TYPES.forEach(type => {
+      for (let k = 0; k < COUNTS[type]; k++) {
+        const tpl = KPIS[type][k % KPIS[type].length];
+        const [kpiName, unit, dir, bRange, dec, fType, uRange, qRange, nameTpl, team, act, custom] = tpl;
+
+        const baseline = roundTo(between(bRange[0], bRange[1]), dec);
+        const gain = between(0.08, 0.3);
+        let target = dir === '증가형' ? baseline * (1 + gain) : baseline * (1 - gain);
+        target = roundTo(target, dec);
+        if (target === baseline) target = dir === '증가형' ? baseline + Math.pow(10, -dec) : baseline - Math.pow(10, -dec);
+
+        // 일정·상태
+        let start, end, status, progress;
+        const roll = r();
+        if (roll < 0.07) {
+          start = addDays(today, int(10, 70)); end = addDays(start, int(150, 300));
+          status = '계획'; progress = 0;
+        } else {
+          start = addDays(today, -int(40, 430)); end = addDays(start, int(120, 360));
+          const elapsed = Math.min(1, (today - start) / (end - start));
+          if (end < today) {
+            const s = r();
+            if (s < 0.78) { status = '완료'; progress = 100; }
+            else if (s < 0.9) { status = '진행 중'; progress = int(82, 96); }  // → 자동 지연 표시
+            else { status = '지연'; progress = int(55, 88); }
+          } else {
+            const s = r();
+            if (s < 0.07) { status = '보류'; progress = int(15, 45); }
+            else if (s < 0.12) { status = '지연'; progress = Math.max(5, Math.round(elapsed * 100) - int(20, 35)); }
+            else { status = '진행 중'; progress = Math.min(95, Math.max(5, Math.round(elapsed * 100 + between(-12, 10)))); }
+          }
+        }
+
+        // 실적
+        let actual = null;
+        if (status !== '계획') {
+          let ratio;
+          if (status === '완료') ratio = between(0.55, 1.35);
+          else if (status === '보류') ratio = between(0.05, 0.4);
+          else ratio = (progress / 100) * between(0.6, 1.3);
+          actual = roundTo(baseline + (target - baseline) * ratio, dec);
+        }
+
+        const unitValue = uRange[1] === 0 ? null : roundNice(between(uRange[0], uRange[1]));
+        const annualQty = qRange[0] === qRange[1] ? qRange[0] : roundNice(between(qRange[0], qRange[1]));
+
+        list.push({
+          id: 'PRJ-' + String(seq).padStart(3, '0'),
+          name: nameTpl.replace('{line}', pick(LINES)),
+          team, type, owner: pick(OWNERS),
+          startDate: ymd(start), endDate: ymd(end),
+          kpiName, kpiUnit: unit, kpiDirection: dir,
+          baseline, target, actual,
+          unitValue, annualQty,
+          formulaType: fType, customFormula: custom || '',
+          p1: null, p2: null, p3: null,
+          effectPeriod: '연간 환산',
+          periodNote: status === '완료' ? '완료 후 12개월 기준' : '현재 실적 기준 연간 환산',
+          progress, status,
+          activities: act, remarks: '',
+          isSample: true, createdAt: now, updatedAt: now
+        });
+        seq++;
+      }
+    });
+
+    // 검증용 특이 케이스 주입: 개선수치 ≤ 0, KPI 미입력, 단가 미입력
+    const active = list.filter(p => p.status === '진행 중' || p.status === '완료');
+    [3, 21, 47].forEach(i => {
+      const p = active[i % active.length];
+      const step = Math.abs(p.target - p.baseline) * 0.1 || 1;
+      const dec = String(p.baseline).split('.')[1] ? String(p.baseline).split('.')[1].length : 0;
+      p.actual = Number((p.kpiDirection === '증가형' ? p.baseline - step : p.baseline + step).toFixed(dec));
+      p.remarks = '실적 악화 — 원인 분석 중';
+    });
+    [9, 33].forEach(i => { const p = active[i % active.length]; p.actual = null; p.remarks = 'KPI 실적 측정 대기'; });
+    const withUnit = active.filter(p => p.unitValue != null);
+    [5].forEach(i => { const p = withUnit[i % withUnit.length]; p.unitValue = null; p.remarks = '단가 산정 협의 중'; });
+
+    return list;
+  }
+
+  /** 실제 데이터와 ID가 겹치면 샘플 ID를 실제 데이터 최대 번호 다음부터 다시 매긴다 */
+  function generateAvoiding(realIds) {
+    const list = generate();
+    const taken = new Set(realIds || []);
+    if (!list.some(p => taken.has(p.id))) return list;
+    let n = (realIds || []).reduce((m, id) => { const k = parseInt(String(id).replace(/\D/g, ''), 10); return isNaN(k) ? m : Math.max(m, k); }, 0);
+    list.forEach(p => {
+      do { n++; p.id = 'PRJ-' + String(n).padStart(3, '0'); } while (taken.has(p.id));
+    });
+    return list;
+  }
+
+  return { generate, generateAvoiding };
+})();
+
+/* ===== js/store.js ===== */
+/* LocalStorage 저장소 + JSON 백업/복원 */
+App.store = (function () {
+  const C = App.config;
+  let projects = [];
+  let persistent = true;
+  const listeners = [];
+
+  function canUseStorage() {
+    try { const k = '__pi_test__'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; }
+    catch (e) { return false; }
+  }
+
+  function load() {
+    persistent = canUseStorage();
+    let raw = null;
+    if (persistent) { try { raw = localStorage.getItem(C.STORAGE_KEY); } catch (e) { raw = null; } }
+    if (raw) {
+      try {
+        const data = JSON.parse(raw);
+        projects = (Array.isArray(data) ? data : data.projects || []).map(normalize);
+        return { firstRun: false };
+      } catch (e) { console.warn('저장 데이터 손상 — 샘플로 초기화합니다', e); }
+    }
+    projects = App.sample.generate().map(normalize);
+    save();
+    return { firstRun: true };
+  }
+
+  function save() {
+    if (!persistent) return;
+    try {
+      localStorage.setItem(C.STORAGE_KEY, JSON.stringify({ version: C.SCHEMA_VERSION, savedAt: new Date().toISOString(), projects }));
+    } catch (e) {
+      persistent = false;
+      console.warn('저장 실패', e);
+    }
+  }
+
+  /** 누락 필드 보정 — 수치 미입력은 null 로 유지(0과 구분) */
+  function normalize(p) {
+    const n = v => (v === '' || v === undefined || v === null || Number.isNaN(Number(v))) ? null : Number(v);
+    return {
+      id: String(p.id || ''), name: p.name || '', team: p.team || '', type: C.TYPES.includes(p.type) ? p.type : '기타',
+      owner: p.owner || '', startDate: p.startDate || '', endDate: p.endDate || '',
+      kpiName: p.kpiName || '', kpiUnit: p.kpiUnit || '', kpiDirection: p.kpiDirection === '감소형' ? '감소형' : '증가형',
+      baseline: n(p.baseline), target: n(p.target), actual: n(p.actual),
+      unitValue: n(p.unitValue), annualQty: n(p.annualQty),
+      formulaType: C.FORMULAS[p.formulaType] ? p.formulaType : 'default', customFormula: p.customFormula || '',
+      p1: n(p.p1), p2: n(p.p2), p3: n(p.p3),
+      effectPeriod: C.PERIODS.includes(p.effectPeriod) ? p.effectPeriod : '연간 환산', periodNote: p.periodNote || '',
+      progress: Math.min(100, Math.max(0, n(p.progress) || 0)),
+      status: C.STATUSES.includes(p.status) ? p.status : '계획',
+      activities: p.activities || '', remarks: p.remarks || '',
+      isSample: !!p.isSample, createdAt: p.createdAt || new Date().toISOString(), updatedAt: p.updatedAt || new Date().toISOString(),
+      createdBy: p.createdBy || null, updatedBy: p.updatedBy || null,
+      history: Array.isArray(p.history) ? p.history.slice(-20) : []
+    };
+  }
+
+  function emit() { save(); listeners.forEach(fn => fn()); }
+
+  function nextId() {
+    const max = projects.reduce((m, p) => { const k = parseInt(String(p.id).replace(/\D/g, ''), 10); return isNaN(k) ? m : Math.max(m, k); }, 0);
+    return 'PRJ-' + String(max + 1).padStart(3, '0');
+  }
+
+  return {
+    load, normalize, nextId,
+    isPersistent: () => persistent,
+    all: () => projects,
+    get: id => projects.find(p => p.id === id),
+    onChange: fn => listeners.push(fn),
+    add(p) {
+      const now = new Date().toISOString();
+      const rec = normalize(Object.assign({}, p, { isSample: !!p.isSample, createdAt: now, updatedAt: now }));
+      if (!rec.id || projects.some(x => x.id === rec.id)) rec.id = nextId();
+      rec.history = App.makeHistory(null, rec, '등록', null, now);
+      projects.push(rec); emit(); return rec;
+    },
+    update(id, p) {
+      const i = projects.findIndex(x => x.id === id);
+      if (i < 0) return null;
+      const now = new Date().toISOString();
+      const next = normalize(Object.assign({}, projects[i], p, { updatedAt: now }));
+      next.history = App.makeHistory(projects[i], next, '수정', null, now);
+      projects[i] = next;
+      emit(); return projects[i];
+    },
+    remove(id) { projects = projects.filter(p => p.id !== id); emit(); },
+    removeSamples() { const n = projects.filter(p => p.isSample).length; projects = projects.filter(p => !p.isSample); emit(); return n; },
+    /** 샘플만 새로 넣기 — 실제 데이터는 유지 */
+    resetSamples() {
+      const real = projects.filter(p => !p.isSample);
+      projects = real.concat(App.sample.generateAvoiding(real.map(p => p.id)).map(normalize));
+      emit();
+    },
+    clear() { projects = []; emit(); },
+
+    /**
+     * 엑셀 업로드 적용
+     * mode: 'merge'(같은 ID 갱신, 나머지 추가) | 'replaceSamples'(샘플 삭제 후 병합) | 'replace'(전체 교체)
+     */
+    importProjects(records, mode) {
+      const now = new Date().toISOString();
+      let removed = 0, added = 0, updated = 0;
+      if (mode === 'replace') { removed = projects.length; projects = []; }
+      else if (mode === 'replaceSamples') { removed = projects.filter(p => p.isSample).length; projects = projects.filter(p => !p.isSample); }
+      records.forEach(r => {
+        const i = r.id ? projects.findIndex(p => p.id === r.id) : -1;
+        if (i >= 0) {
+          const next = normalize(Object.assign({}, r, { createdAt: projects[i].createdAt, createdBy: projects[i].createdBy, updatedAt: now }));
+          next.history = App.makeHistory(projects[i], next, '엑셀 업로드로 수정', null, now);
+          projects[i] = next;
+          updated++;
+        } else {
+          const rec = normalize(Object.assign({}, r, { createdAt: now, updatedAt: now, history: [] }));
+          if (!rec.id) rec.id = nextId();
+          rec.history = App.makeHistory(null, rec, '엑셀 업로드로 등록', null, now);
+          projects.push(rec);
+          added++;
+        }
+      });
+      emit();
+      return { added, updated, removed, failed: 0 };
+    },
+
+    /* ---- JSON 백업/복원 ---- */
+    backupJSON() {
+      return JSON.stringify({ app: 'pi-project-manager', version: C.SCHEMA_VERSION, exportedAt: new Date().toISOString(), count: projects.length, projects }, null, 2);
+    },
+    /** mode: 'replace' | 'merge'(같은 ID는 덮어쓰기) */
+    restoreJSON(text, mode) {
+      const data = JSON.parse(text);
+      const arr = Array.isArray(data) ? data : data.projects;
+      if (!Array.isArray(arr)) throw new Error('projects 배열이 없는 파일입니다');
+      const bad = arr.findIndex(p => !p || typeof p !== 'object' || !p.name);
+      if (bad >= 0) throw new Error(`${bad + 1}번째 항목에 프로젝트명이 없습니다`);
+      const incoming = arr.map(normalize);
+      if (mode === 'merge') {
+        incoming.forEach(p => {
+          if (!p.id) p.id = nextId();
+          const i = projects.findIndex(x => x.id === p.id);
+          if (i >= 0) projects[i] = p; else projects.push(p);
+        });
+      } else {
+        projects = incoming;
+        projects.forEach(p => { if (!p.id) p.id = nextId(); });
+      }
+      emit();
+      return incoming.length;
+    }
+  };
+})();
+
+/* ===== shared/js/store.shared.js ===== */
+/*
+ * 공유 저장소 — claude.ai 공유 페이지의 db(문서 저장소)에 프로젝트를 보관한다.
+ * 프로젝트 1건 = 문서 1개 (projects/<프로젝트 ID>). 모든 접속자에게 실시간으로 반영된다.
+ * 로컬 store.js 와 같은 함수 이름을 제공하므로 화면 코드는 그대로 쓴다(모든 쓰기는 Promise).
+ */
+App.store = (function (base) {
+  const C = App.config;
+  const COL = 'projects';
+  const normalize = base.normalize;
+  let db = null, uid = null;
+  let projects = [];
+  const listeners = [];
+  let emitTimer = null;
+
+  const ID_OK = /^[A-Za-z0-9_\-.~:@+]{1,100}$/;
+  const now = () => new Date().toISOString();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  function emitSoon() {
+    clearTimeout(emitTimer);
+    emitTimer = setTimeout(() => listeners.forEach(fn => fn()), 60);
+  }
+
+  function nextIdFrom(list, reserved) {
+    let max = 0;
+    list.forEach(p => { const k = parseInt(String(p.id).replace(/\D/g, ''), 10); if (!isNaN(k)) max = Math.max(max, k); });
+    (reserved || []).forEach(id => { const k = parseInt(String(id).replace(/\D/g, ''), 10); if (!isNaN(k)) max = Math.max(max, k); });
+    return 'PRJ-' + String(max + 1).padStart(3, '0');
+  }
+
+  function body(rec) {
+    // 저장용 순수 JSON (undefined 제거)
+    return JSON.parse(JSON.stringify(rec));
+  }
+
+  function need() {
+    if (!db) throw new Error('공유 저장소에 연결되어 있지 않습니다. claude.ai에 로그인한 상태로 이 페이지를 여세요.');
+    if (App.perm && !App.perm.write) throw new Error('보기 권한만 있어 데이터를 바꿀 수 없습니다. 편집 권한은 페이지 소유자에게 요청하세요.');
+  }
+
+  function explain(e) {
+    const code = e && e.code;
+    if (code === 'invalid_argument') return new Error('저장이 거부되었습니다. 이 페이지에 대한 편집 권한이 없거나 입력값이 너무 큽니다.');
+    if (code === 'quota_exceeded') return new Error('공유 저장소 용량이 가득 찼습니다. 필요 없는 프로젝트를 삭제한 뒤 다시 시도하세요.');
+    if (code === 'revoked') return new Error('이 페이지에 대한 접근 권한이 바뀌었습니다. 페이지를 다시 여세요.');
+    return e instanceof Error ? e : new Error((e && e.message) || String(e));
+  }
+
+  /** 한 문서 쓰기 — 일시 오류는 한 번 재시도 */
+  async function withRetry(fn) {
+    try { return await fn(); }
+    catch (e) {
+      if (e && (e.code === 'unavailable' || e.code === 'resource_exhausted')) {
+        await sleep(600 + Math.random() * 900);
+        try { return await fn(); } catch (e2) { throw explain(e2); }
+      }
+      throw explain(e);
+    }
+  }
+
+  /** 여러 문서 쓰기 — 동시 4건, 진행 상황 표시 */
+  async function runMany(tasks, label) {
+    let done = 0, failed = 0, i = 0;
+    const errors = [];
+    const show = () => { if (tasks.length > 5) App.toast(`${label} ${done + failed}/${tasks.length}`, 4000); };
+    async function worker() {
+      while (i < tasks.length) {
+        const t = tasks[i++];
+        try { await withRetry(t); done++; } catch (e) { failed++; errors.push(e); }
+        show();
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(4, tasks.length) }, worker));
+    if (failed && !done) throw errors[0];
+    return { done, failed };
+  }
+
+  const ref = id => db.collection(COL).doc(id);
+
+  /* ---------- 불러오기(실시간 구독) ---------- */
+  async function load() {
+    db = await claude.use('db');
+    const user = await claude.use('user');
+    uid = user ? await user.id() : null;
+    App.myId = uid;
+    if (!db) { App.loading = false; App.sharedState = 'offline'; return { firstRun: false }; }
+
+    App.loading = true;
+    App.sharedState = 'loading';
+    let settle;
+    const first = new Promise(r => { settle = r; });
+    const timer = setTimeout(() => {
+      App.sharedState = 'slow'; App.loading = false; emitSoon(); settle();
+    }, 10000);
+
+    db.collection(COL).onSnapshot(snap => {
+      projects = snap.docs
+        .filter(d => d.exists && d.data() && d.data().name)
+        .map(d => normalize(Object.assign({}, d.data(), { id: d.id })))
+        .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+      if (!snap.metadata.fromCache) {
+        clearTimeout(timer);
+        App.loading = false; App.sharedState = 'live';
+        settle();
+      }
+      emitSoon();
+    }, err => {
+      clearTimeout(timer);
+      App.loading = false;
+      App.sharedState = 'error';
+      App.sharedError = explain(err).message;
+      emitSoon(); settle();
+    });
+
+    await first;
+    return { firstRun: false };
+  }
+
+  /* ---------- 단건 ---------- */
+  async function add(p) {
+    need();
+    let id = p.id && ID_OK.test(p.id) && !projects.some(x => x.id === p.id) ? p.id : nextIdFrom(projects);
+    // 같은 순간 다른 사람이 같은 ID를 만들었는지 확인
+    for (let k = 0; k < 5; k++) {
+      const s = await ref(id).get();
+      if (!s.exists) break;
+      id = nextIdFrom(projects, [id]);
+    }
+    const t = now();
+    const rec = normalize(Object.assign({}, p, { id, createdAt: t, updatedAt: t, createdBy: uid, updatedBy: uid, history: [] }));
+    rec.history = App.makeHistory(null, rec, '등록', uid, t);
+    await withRetry(() => ref(id).set(body(rec)));
+    return rec;
+  }
+
+  async function update(id, p, opts) {
+    need();
+    const s = await withRetry(() => ref(id).get());
+    if (!s.exists) throw Object.assign(new Error('다른 사람이 이 프로젝트를 삭제했습니다.'), { code: 'gone' });
+    const cur = normalize(Object.assign({}, s.data(), { id }));
+    if (opts && opts.expectUpdatedAt && cur.updatedAt !== opts.expectUpdatedAt) {
+      throw { code: 'conflict', by: cur.updatedBy, at: cur.updatedAt, message: '다른 사람이 먼저 수정했습니다.' };
+    }
+    const t = now();
+    const next = normalize(Object.assign({}, cur, p, { id, createdAt: cur.createdAt, createdBy: cur.createdBy, updatedAt: t, updatedBy: uid }));
+    next.history = App.makeHistory(cur, next, (opts && opts.action) || '수정', uid, t);
+    await withRetry(() => ref(id).set(body(next)));
+    return next;
+  }
+
+  async function remove(id) { need(); await withRetry(() => ref(id).delete()); }
+
+  /* ---------- 여러 건 ---------- */
+  async function removeSamples() {
+    need();
+    const ids = projects.filter(p => p.isSample).map(p => p.id);
+    await runMany(ids.map(id => () => ref(id).delete()), '샘플 삭제 중');
+    return ids.length;
+  }
+
+  async function resetSamples() {
+    need();
+    const real = projects.filter(p => !p.isSample);
+    const oldSamples = projects.filter(p => p.isSample).map(p => p.id);
+    const samples = App.sample.generateAvoiding(real.map(p => p.id));
+    const t = now();
+    const keep = new Set(samples.map(s => s.id));
+    const tasks = oldSamples.filter(id => !keep.has(id)).map(id => () => ref(id).delete());
+    samples.forEach(sp => {
+      const rec = normalize(Object.assign({}, sp, { createdAt: t, updatedAt: t, createdBy: uid, updatedBy: uid }));
+      rec.history = App.makeHistory(null, rec, '샘플 등록', uid, t);
+      tasks.push(() => ref(rec.id).set(body(rec)));
+    });
+    return runMany(tasks, '샘플 넣는 중');
+  }
+
+  async function clear() {
+    need();
+    const ids = projects.map(p => p.id);
+    await runMany(ids.map(id => () => ref(id).delete()), '삭제 중');
+  }
+
+  /** 엑셀 업로드·JSON 복원 공통. mode: merge | replaceSamples | replace */
+  async function importProjects(records, mode) {
+    need();
+    const t = now();
+    let current = projects.slice();
+    const tasks = [];
+    let removed = 0, added = 0, updated = 0;
+    const incomingIds = new Set(records.map(r => r.id).filter(Boolean));
+
+    if (mode === 'replace' || mode === 'replaceSamples') {
+      const drop = current.filter(p => (mode === 'replace' || p.isSample) && !incomingIds.has(p.id));
+      removed = drop.length;
+      drop.forEach(p => tasks.push(() => ref(p.id).delete()));
+      const dropSet = new Set(drop.map(p => p.id));
+      current = current.filter(p => !dropSet.has(p.id));
+    }
+
+    const reserved = [];
+    records.forEach(r => {
+      const old = r.id ? current.find(p => p.id === r.id) : null;
+      if (old) {
+        const next = normalize(Object.assign({}, r, { createdAt: old.createdAt, createdBy: old.createdBy, updatedAt: t, updatedBy: uid, history: old.history }));
+        next.history = App.makeHistory(old, next, '엑셀/백업으로 수정', uid, t);
+        tasks.push(() => ref(next.id).set(body(next)));
+        updated++;
+      } else {
+        let id = r.id && ID_OK.test(r.id) ? r.id : '';
+        if (!id || reserved.includes(id)) { id = nextIdFrom(current, reserved); }
+        reserved.push(id);
+        const rec = normalize(Object.assign({}, r, { id, createdAt: t, updatedAt: t, createdBy: uid, updatedBy: uid, history: [] }));
+        rec.history = App.makeHistory(null, rec, '엑셀/백업으로 등록', uid, t);
+        tasks.push(() => ref(id).set(body(rec)));
+        added++;
+      }
+    });
+
+    const res = await runMany(tasks, '저장 중');
+    return { added, updated, removed, failed: res.failed };
+  }
+
+  function backupJSON() {
+    return JSON.stringify({ app: 'pi-project-manager', version: C.SCHEMA_VERSION, exportedAt: now(), count: projects.length, projects }, null, 2);
+  }
+
+  async function restoreJSON(text, mode) {
+    const data = JSON.parse(text);
+    const arr = Array.isArray(data) ? data : data.projects;
+    if (!Array.isArray(arr)) throw new Error('projects 배열이 없는 파일입니다');
+    const bad = arr.findIndex(p => !p || typeof p !== 'object' || !p.name);
+    if (bad >= 0) throw new Error(`${bad + 1}번째 항목에 프로젝트명이 없습니다`);
+    const recs = arr.map(normalize);
+    const r = await importProjects(recs, mode === 'replace' ? 'replace' : 'merge');
+    return r.added + r.updated;
+  }
+
+  return {
+    load, normalize,
+    nextId: () => nextIdFrom(projects),
+    isPersistent: () => !!db,
+    all: () => projects,
+    get: id => projects.find(p => p.id === id),
+    onChange: fn => listeners.push(fn),
+    add, update, remove, removeSamples, resetSamples, clear,
+    importProjects, backupJSON, restoreJSON
+  };
+})(App.store);
+
+/* ===== js/dashboard.js ===== */
+/* [상단] 종합 현황: KPI 카드 + 차트 4종 */
+App.dashboard = (function () {
+  const C = App.config, K = App.calc;
+  const charts = {};
+  const M = 1e6;
+
+  function card(label, value, unit, sub, accent, money) {
+    return `<div class="kpi-card ${money ? 'is-money' : ''}" style="--accent:${accent}">
+      <div class="kpi-label">${label}</div>
+      <div class="kpi-value">${value}${unit ? `<span class="unit">${unit}</span>` : ''}</div>
+      <div class="kpi-sub">${sub || '&nbsp;'}</div></div>`;
+  }
+
+  function renderCards(s) {
+    const n = v => Math.round(v).toLocaleString('ko-KR');
+    const rateColor = s.avgRate == null ? '#94a3b8' : s.avgRate >= 100 ? '#16a34a' : s.avgRate >= 80 ? '#ea8a0c' : '#dc2626';
+    const progColor = s.avgProgress >= 80 ? '#16a34a' : s.avgProgress >= 50 ? '#ea8a0c' : '#dc2626';
+    document.getElementById('kpiCards').innerHTML = [
+      card('전체 프로젝트', n(s.count), '건', `계획 ${s.planned} · 보류 ${s.hold}`, '#1b2a4a'),
+      card('진행 중', n(s.active), '건', `전체의 ${K.pct(s.count ? s.active / s.count * 100 : 0, 0)}`, '#2563eb'),
+      card('완료', n(s.done), '건', `완료율 ${K.pct(s.count ? s.done / s.count * 100 : 0, 0)}`, '#16a34a'),
+      card('지연', n(s.delayed), '건', `자동 지연 판정 ${s.autoDelayed}건 포함`, '#dc2626'),
+      card('전체 평균 진행률', K.fmtNum(s.avgProgress, 1), '%', C.progressLabel(s.avgProgress), progColor),
+      card('KPI 목표 달성률', s.avgRate == null ? '-' : K.fmtNum(s.avgRate, 1), s.avgRate == null ? '' : '%',
+        `평균 달성률 · 목표 달성 ${s.achievedCount}/${s.ratedCount}건 (${K.pct(s.achievedPct, 0)})`, rateColor),
+      card('누적 발생효과금액', n(s.totalEffect), '원', `${K.wonShort(s.totalEffect)} · 연간 환산 기준 합계`, '#1b2a4a', true),
+      card('프로젝트별 평균 효과금액', n(s.avgEffect), '원', `${K.wonShort(s.avgEffect)} · 산출 ${s.effectCount}건 기준 (효과 없음 ${s.noEffect}건 포함)`, '#2563eb', true)
+    ].join('');
+    document.getElementById('overviewNote').textContent =
+      `기준일 ${K.todayStr()} · 효과금액 산출불가(미입력/식 오류) ${s.missingEffect}건은 합계에서 제외`;
+  }
+
+  function upsert(key, canvasId, config) {
+    if (charts[key]) {
+      charts[key].data = config.data;
+      if (config.options) charts[key].options = config.options;
+      charts[key].update('none');
+    } else {
+      charts[key] = new Chart(document.getElementById(canvasId), config);
+    }
+  }
+
+  function render(list) {
+    const s = K.summarize(list);
+    renderCards(s);
+    if (typeof Chart === 'undefined') return;
+
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = '#475569';
+
+    // 1) 진행률 게이지 (반원 도넛)
+    const prog = Math.round(s.avgProgress * 10) / 10;
+    const gColor = prog >= 80 ? '#16a34a' : prog >= 50 ? '#ea8a0c' : '#dc2626';
+    document.getElementById('gaugeValue').textContent = K.fmtNum(prog, 1) + '%';
+    upsert('gauge', 'chartGauge', {
+      type: 'doughnut',
+      data: { labels: ['진행', '잔여'], datasets: [{ data: [prog, 100 - prog], backgroundColor: [gColor, '#e7ebf1'], borderWidth: 0 }] },
+      options: { rotation: -90, circumference: 180, cutout: '74%', maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+    });
+
+    // 2) 유형별 KPI 목표 대비 실적 (평균 달성률)
+    const byType = C.TYPES.map(t => K.summarize(list.filter(p => p.type === t)));
+    const rates = byType.map(x => x.avgRate == null ? null : Math.round(x.avgRate * 10) / 10);
+    upsert('kpi', 'chartKpi', {
+      type: 'bar',
+      data: {
+        labels: C.TYPES,
+        datasets: [
+          { type: 'line', label: '목표(100%)', data: C.TYPES.map(() => 100), borderColor: '#dc2626', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, order: 0 },
+          { label: '평균 달성률', data: rates, order: 1, borderRadius: 4,
+            backgroundColor: rates.map(r => r == null ? '#cbd5e1' : r >= 100 ? '#16a34a' : r >= 80 ? '#2563eb' : '#ea8a0c') }
+        ]
+      },
+      options: { maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' } }, x: { ticks: { autoSkip: false, maxRotation: 40, minRotation: 0, font: { size: 11 } } } },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } },
+          tooltip: { callbacks: { label: c => c.dataset.type === 'line' ? '목표 100%' : `평균 달성률 ${K.pct(c.raw)} (목표 달성 ${byType[c.dataIndex].achievedCount}/${byType[c.dataIndex].ratedCount}건)` } } } }
+    });
+
+    // 3) 월별 누적 효과금액
+    const ms = K.monthlySeries(list);
+    upsert('monthly', 'chartMonthly', {
+      type: 'bar',
+      data: {
+        labels: ms.labels.map(m => m.slice(2).replace('-', '.')),
+        datasets: [
+          { type: 'line', label: '누적 효과금액', data: ms.cumulative.map(v => v / M), borderColor: '#1b2a4a', backgroundColor: 'rgba(27,42,74,.08)', fill: true, tension: .25, pointRadius: 2, yAxisID: 'y' },
+          { label: '월 효과금액', data: ms.monthly.map(v => v / M), backgroundColor: '#93b4f5', borderRadius: 3, yAxisID: 'y1' }
+        ]
+      },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        scales: {
+          y: { position: 'left', beginAtZero: true, title: { display: true, text: '누적' }, ticks: { callback: v => v.toLocaleString('ko-KR') } },
+          y1: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: '월' }, ticks: { callback: v => v.toLocaleString('ko-KR') } }
+        },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } },
+          tooltip: { callbacks: { label: c => `${c.dataset.label}: ${K.won(c.raw * M)}`, footer: () => '※ 효과금액을 추진기간에 균등 배분한 추정치' } } } }
+    });
+
+    // 4) 상태별 도넛
+    const stCounts = C.STATUSES.map(st => list.filter(p => p._status === st).length);
+    upsert('status', 'chartStatus', {
+      type: 'doughnut',
+      data: { labels: C.STATUSES, datasets: [{ data: stCounts, backgroundColor: C.STATUSES.map(st => C.STATUS_COLORS[st]), borderWidth: 2, borderColor: '#fff' }] },
+      options: { maintainAspectRatio: false, cutout: '58%',
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12, generateLabels: ch => ch.data.labels.map((l, i) => ({
+            text: `${l}  ${stCounts[i]}건 (${s.count ? Math.round(stCounts[i] / s.count * 100) : 0}%)`, fillStyle: ch.data.datasets[0].backgroundColor[i], strokeStyle: '#fff', index: i })) } },
+          tooltip: { callbacks: { label: c => `${c.label}: ${c.raw}건` } } },
+        onClick: (e, els) => { if (els.length) App.filterBy({ status: C.STATUSES[els[0].index] }); } }
+    });
+  }
+
+  return { render };
+})();
+
+/* ===== js/typeAnalysis.js ===== */
+/* [중단] 유형별 분류 및 성과 분석 */
+App.typeAnalysis = (function () {
+  const C = App.config, K = App.calc;
+  let chart = null;
+
+  function render(list) {
+    const active = App.state.filters.type;
+    const stats = C.TYPES.map(t => ({ type: t, s: K.summarize(list.filter(p => p.type === t)) }));
+
+    document.getElementById('typeCards').innerHTML = stats.map(({ type, s }, i) => `
+      <button class="type-card ${active === type ? 'active' : ''}" data-type="${type}" style="border-top:3px solid ${C.TYPE_COLORS[i]}">
+        <div class="t-name"><span>${type}</span><span class="t-count">${s.count}<small>건</small></span></div>
+        <div class="pbar-cell" style="margin-top:6px" title="평균 진행률"><div class="pbar" style="flex:1"><i class="${C.progressClass(s.avgProgress)}" style="width:${s.avgProgress}%"></i></div><span>${K.fmtNum(s.avgProgress, 0)}%</span></div>
+        <dl>
+          <dt>KPI 달성률</dt><dd class="${C.rateClass(s.avgRate)}">${K.pct(s.avgRate)}</dd>
+          <dt>목표 달성</dt><dd>${s.achievedCount}/${s.ratedCount}건</dd>
+          <dt>완료</dt><dd>${s.done}건</dd>
+          <dt>진행 중</dt><dd>${s.active}건</dd>
+          <dt>지연</dt><dd class="${s.delayed ? 'rate-bad' : ''}">${s.delayed}건</dd>
+        </dl>
+        <div class="t-money" title="${K.won(s.totalEffect)}">${K.wonShort(s.totalEffect)}</div>
+      </button>`).join('');
+
+    if (typeof Chart === 'undefined') return;
+    const data = {
+      labels: C.TYPES,
+      datasets: [{ label: '발생효과금액', data: stats.map(x => x.s.totalEffect / 1e6), backgroundColor: C.TYPES.map((t, i) => active && active !== t ? '#d7dde8' : C.TYPE_COLORS[i]), borderRadius: 4 }]
+    };
+    const options = {
+      indexAxis: 'y', maintainAspectRatio: false,
+      scales: { x: { beginAtZero: true, ticks: { callback: v => v.toLocaleString('ko-KR') } } },
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: c => `${K.won(c.raw * 1e6)} · ${stats[c.dataIndex].s.count}건 · 건당 평균 ${K.wonShort(stats[c.dataIndex].s.avgEffect)}` } } },
+      onClick: (e, els) => { if (els.length) toggle(C.TYPES[els[0].index]); }
+    };
+    if (chart) { chart.data = data; chart.options = options; chart.update('none'); }
+    else chart = new Chart(document.getElementById('chartTypeEffect'), { type: 'bar', data, options });
+  }
+
+  function toggle(type) {
+    App.filterBy({ type: App.state.filters.type === type ? '' : type });
+  }
+
+  function init() {
+    document.getElementById('typeCards').addEventListener('click', e => {
+      const b = e.target.closest('[data-type]'); if (b) toggle(b.dataset.type);
+    });
+  }
+
+  return { init, render };
+})();
+
+/* ===== js/table.js ===== */
+/* [하단] 세부 프로젝트 리스트: 검색·필터·정렬·페이지 */
+App.table = (function () {
+  const C = App.config, K = App.calc;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const na = '<i class="na">미입력</i>';
+  const numCell = (v, unit) => v == null ? na : `${K.fmtNum(v)}${unit ? ' <span class="muted">' + esc(unit) + '</span>' : ''}`;
+
+  const COLS = [
+    { key: 'id', label: 'ID', sort: p => p.id, html: p => `<span class="num">${esc(p.id)}</span>` },
+    { key: 'src', label: '구분', sort: p => p.isSample ? 1 : 0, html: p => p.isSample ? '<span class="badge badge-sample">샘플</span>' : '<span class="badge badge-real">실제</span>' },
+    { key: 'name', label: '프로젝트명', sort: p => p.name, html: p => `<span class="pname" title="${esc(p.name)}">${esc(p.name)}</span>` },
+    { key: 'type', label: '유형', sort: p => C.TYPES.indexOf(p.type), html: p => esc(p.type) },
+    { key: 'team', label: '담당팀', sort: p => p.team, html: p => esc(p.team) },
+    { key: 'owner', label: '담당자', sort: p => p.owner, html: p => esc(p.owner) },
+    { key: 'startDate', label: '시작일', sort: p => p.startDate, html: p => esc(p.startDate) || na },
+    { key: 'endDate', label: '완료 예정일', sort: p => p.endDate, html: p => esc(p.endDate) || na },
+    { key: 'kpi', label: 'KPI 항목', sort: p => p.kpiName, html: p => `${esc(p.kpiName) || na} <span class="muted">(${p.kpiDirection === '감소형' ? '▼감소' : '▲증가'})</span>` },
+    { key: 'baseline', label: '기준값', r: 1, sort: p => p.baseline, html: p => numCell(p.baseline) },
+    { key: 'target', label: 'KPI 목표', r: 1, sort: p => p.target, html: p => numCell(p.target) },
+    { key: 'actual', label: 'KPI 실적', r: 1, sort: p => p.actual, html: p => numCell(p.actual, p.kpiUnit) },
+    { key: 'imp', label: '개선수치', r: 1, sort: p => p._imp, html: p => p._imp == null ? na : `<span class="${p._imp <= 0 ? 'rate-bad' : ''}">${p._imp > 0 ? '+' : ''}${K.fmtNum(p._imp)}</span>` },
+    { key: 'rate', label: 'KPI 달성률', r: 1, sort: p => p._rate, html: p => p._rate == null ? '<i class="na">산출불가</i>' : `<span class="${C.rateClass(p._rate)}">${K.pct(p._rate)}</span>` },
+    { key: 'progress', label: '진행률', sort: p => p.progress, html: p => progressBar(p.progress) },
+    { key: 'status', label: '상태', sort: p => C.STATUSES.indexOf(p._status), html: p => statusBadge(p) },
+    { key: 'unitValue', label: '단위당 효과금액', r: 1, sort: p => p.unitValue, html: p => p.unitValue == null ? (p.formulaType === 'cost' ? '<span class="muted">-</span>' : na) : `<span class="num">${K.won(p.unitValue)}</span>` },
+    { key: 'amount', label: '발생효과금액', r: 1, sort: p => p._amount, html: p => effectCell(p) },
+    { key: 'period', label: '산출기간', sort: p => p.effectPeriod, html: p => `<span class="badge">${esc(p.effectPeriod)}</span>` },
+    { key: 'activities', label: '주요 추진내용', cls: 'wrap', sort: p => p.activities, html: p => esc(p.activities) },
+    { key: 'remarks', label: '비고', cls: 'wrap', sort: p => p.remarks, html: p => esc(p.remarks) },
+    { key: 'updated', label: '최종 수정', sort: p => p.updatedAt, html: p => {
+        const who = App.people.name(p.updatedBy);
+        return `${who ? `<span class="who">${esc(who)}</span> ` : ''}<span class="muted num">${esc(shortTime(p.updatedAt))}</span>`;
+      } }
+  ];
+
+  function shortTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso); if (isNaN(d)) return '';
+    const p = n => String(n).padStart(2, '0');
+    return `${String(d.getFullYear()).slice(2)}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function progressBar(v) {
+    v = v == null ? 0 : v;
+    return `<div class="pbar-cell" title="${C.progressLabel(v)}"><div class="pbar"><i class="${C.progressClass(v)}" style="width:${v}%"></i></div><span>${v}%</span></div>`;
+  }
+  function statusBadge(p) {
+    const cls = 'st-' + p._status.replace(/\s/g, '');
+    return `<span class="badge ${cls}" ${p._autoDelay ? 'title="완료 예정일 경과로 자동 지연 처리 (입력 상태: ' + esc(p.status) + ')"' : ''}>${p._status}${p._autoDelay ? '(자동)' : ''}</span>`;
+  }
+  function effectCell(p) {
+    const e = p._eff;
+    if (e.state === 'noEffect') return `<span class="badge noeffect" title="KPI 개선수치가 0 이하이므로 효과금액을 산출하지 않습니다">효과 없음 · 0원</span>`;
+    if (e.state === 'missing') return `<i class="na" title="미입력: ${esc((e.missing || []).join(', '))}">산출불가(미입력)</i>`;
+    if (e.state === 'error') return `<i class="na" title="${esc(e.error)}">산출식 오류</i>`;
+    return `<span class="money">${K.won(e.amount)}</span>`;
+  }
+
+  /* ---------- 필터/정렬 ---------- */
+  function applyFilters(list, f) {
+    const q = (f.search || '').trim().toLowerCase();
+    const o = (f.owner || '').trim().toLowerCase();
+    return list.filter(p => {
+      if (q && ![p.id, p.name, p.team, p.kpiName, p.activities].some(v => String(v || '').toLowerCase().includes(q))) return false;
+      if (o && !String(p.owner || '').toLowerCase().includes(o)) return false;
+      if (f.type && p.type !== f.type) return false;
+      if (f.status && p._status !== f.status) return false;
+      if (f.source === 'sample' && !p.isSample) return false;
+      if (f.source === 'real' && p.isSample) return false;
+      if (f.flag === 'under' && !p._under) return false;
+      if (f.flag === 'noEffect' && p._eff.state !== 'noEffect') return false;
+      if (f.flag === 'missing' && p._rate != null) return false;
+      return true;
+    });
+  }
+
+  function applySort(list, s) {
+    const col = COLS.find(c => c.key === s.key);
+    if (!col) return list;
+    const dir = s.dir === 'asc' ? 1 : -1;
+    return list.slice().sort((a, b) => {
+      const va = col.sort(a), vb = col.sort(b);
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;          // 미입력은 항상 뒤로
+      if (vb == null) return -1;
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+      return String(va).localeCompare(String(vb), 'ko') * dir;
+    });
+  }
+
+  function renderHead() {
+    const s = App.state.sort;
+    document.getElementById('tableHead').innerHTML = COLS.map(c =>
+      `<th class="sortable ${c.r ? 'r' : ''}" data-key="${c.key}">${c.label}${s.key === c.key ? `<span class="arrow">${s.dir === 'asc' ? '▲' : '▼'}</span>` : ''}</th>`
+    ).join('');
+  }
+
+  function render(enriched) {
+    const st = App.state;
+    const filtered = applySort(applyFilters(enriched, st.filters), st.sort);
+    App.state.lastFiltered = filtered;
+    renderHead();
+
+    const pages = Math.max(1, Math.ceil(filtered.length / C.PAGE_SIZE));
+    if (st.page > pages) st.page = pages;
+    const rows = filtered.slice((st.page - 1) * C.PAGE_SIZE, st.page * C.PAGE_SIZE);
+
+    const body = document.getElementById('tableBody');
+    body.innerHTML = rows.length ? rows.map(p => {
+      const cls = p._status === '지연' || (p._rate != null && p._rate < 50) ? 'row-danger' : (p._under ? 'row-under' : '');
+      return `<tr data-id="${esc(p.id)}" class="${cls}">${COLS.map(c => `<td class="${c.r ? 'r' : ''} ${c.cls || ''}">${c.html(p)}</td>`).join('')}</tr>`;
+    }).join('') : `<tr><td colspan="${COLS.length}" class="empty">${emptyMessage(enriched.length)}</td></tr>`;
+
+    // 요약
+    const sum = K.summarize(filtered);
+    const f = st.filters;
+    const chips = [];
+    if (f.type) chips.push(`<span class="chip">유형: ${esc(f.type)} <button data-clear="type" title="해제">✕</button></span>`);
+    if (f.status) chips.push(`<span class="chip">상태: ${esc(f.status)} <button data-clear="status" title="해제">✕</button></span>`);
+    document.getElementById('listSummary').innerHTML =
+      `<span>조회 <b>${filtered.length}</b>건 / 전체 ${enriched.length}건</span>` +
+      `<span>효과금액 합계 <b>${K.won(sum.totalEffect)}</b></span>` +
+      `<span>평균 달성률 <b>${K.pct(sum.avgRate)}</b></span>` +
+      `<span>목표 미달 <b>${filtered.filter(p => p._under).length}</b>건</span>` + chips.join('');
+
+    renderPager(pages);
+  }
+
+  function emptyMessage(total) {
+    if (total) return '조건에 맞는 프로젝트가 없습니다.';
+    if (App.loading) return '공유 데이터를 불러오는 중입니다…';
+    const w = !App.perm || App.perm.write;
+    return `<div class="empty-start"><strong>아직 등록된 프로젝트가 없습니다.</strong>
+      <span>${w ? '엑셀 파일을 올리거나, 연습용 샘플로 먼저 둘러보세요. [+ 신규 등록]으로 한 건씩 넣을 수도 있습니다.' : '편집 권한이 있는 동료가 프로젝트를 등록하면 여기에 바로 나타납니다.'}</span>
+      ${w ? `<span class="empty-actions"><button type="button" class="btn btn-primary" data-start="import">엑셀 업로드</button><button type="button" class="btn" data-start="samples">샘플 100건 넣기</button></span>` : ''}</div>`;
+  }
+
+  function renderPager(pages) {
+    const cur = App.state.page;
+    const btn = (label, page, opts = {}) => `<button data-page="${page}" ${opts.disabled ? 'disabled' : ''} class="${opts.on ? 'on' : ''}">${label}</button>`;
+    let html = btn('‹', cur - 1, { disabled: cur === 1 });
+    for (let i = 1; i <= pages; i++) html += btn(i, i, { on: i === cur });
+    html += btn('›', cur + 1, { disabled: cur === pages });
+    document.getElementById('pager').innerHTML = pages > 1 ? html : '';
+  }
+
+  function init() {
+    const typeSel = document.getElementById('fType');
+    C.TYPES.forEach(t => typeSel.insertAdjacentHTML('beforeend', `<option>${t}</option>`));
+    const stSel = document.getElementById('fStatus');
+    C.STATUSES.forEach(s => stSel.insertAdjacentHTML('beforeend', `<option>${s}</option>`));
+
+    const bind = (id, key, ev) => document.getElementById(id).addEventListener(ev || 'input', e => {
+      App.state.filters[key] = e.target.value; App.state.page = 1; App.render();
+    });
+    bind('fSearch', 'search'); bind('fOwner', 'owner');
+    bind('fType', 'type', 'change'); bind('fStatus', 'status', 'change');
+    bind('fSource', 'source', 'change'); bind('fFlag', 'flag', 'change');
+
+    document.getElementById('btnResetFilter').addEventListener('click', () => {
+      App.state.filters = { search: '', owner: '', type: '', status: '', source: '', flag: '' };
+      App.state.page = 1; syncControls(); App.render();
+    });
+    document.getElementById('tableHead').addEventListener('click', e => {
+      const th = e.target.closest('th[data-key]'); if (!th) return;
+      const s = App.state.sort;
+      if (s.key === th.dataset.key) s.dir = s.dir === 'asc' ? 'desc' : 'asc';
+      else { s.key = th.dataset.key; s.dir = ['rate', 'amount', 'progress', 'imp', 'unitValue'].includes(s.key) ? 'desc' : 'asc'; }
+      App.render();
+    });
+    document.getElementById('tableBody').addEventListener('click', e => {
+      const tr = e.target.closest('tr[data-id]'); if (tr) App.modal.open(tr.dataset.id);
+    });
+    document.getElementById('pager').addEventListener('click', e => {
+      const b = e.target.closest('button[data-page]'); if (!b || b.disabled) return;
+      App.state.page = Number(b.dataset.page); App.render();
+      document.getElementById('sec-list').scrollIntoView();
+    });
+    document.getElementById('listSummary').addEventListener('click', e => {
+      const b = e.target.closest('button[data-clear]'); if (!b) return;
+      App.state.filters[b.dataset.clear] = ''; App.state.page = 1; syncControls(); App.render();
+    });
+  }
+
+  function syncControls() {
+    const f = App.state.filters;
+    document.getElementById('fSearch').value = f.search;
+    document.getElementById('fOwner').value = f.owner;
+    document.getElementById('fType').value = f.type;
+    document.getElementById('fStatus').value = f.status;
+    document.getElementById('fSource').value = f.source;
+    document.getElementById('fFlag').value = f.flag;
+  }
+
+  return { init, render, syncControls, progressBar, esc };
+})();
+
+/* ===== js/modal.js ===== */
+/* 프로젝트 등록/수정 모달 + 산출식 실시간 미리보기 */
+App.modal = (function () {
+  const C = App.config, K = App.calc;
+  let editingId = null;
+  let openedAt = null;   // 창을 열 때의 updatedAt — 동시 수정 감지용
+  const $ = id => document.getElementById(id);
+  const esc = s => App.table.esc(s);
+
+  const opt = (arr, v) => arr.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
+  const val = v => v == null ? '' : esc(v);
+
+  function formHTML(p) {
+    const fOpts = Object.entries(C.FORMULAS).map(([k, f]) => `<option value="${k}" ${k === p.formulaType ? 'selected' : ''}>${f.name}</option>`).join('');
+    return `
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="form-errors" id="formErrors"></div>
+      <fieldset class="fs"><legend>기본정보 · 분류정보</legend>
+        <div class="form-grid">
+          <label>프로젝트 ID<input name="id" value="${val(p.id)}" readonly></label>
+          <label class="span2"><span class="req">프로젝트명</span><input name="name" value="${val(p.name)}" maxlength="80"></label>
+          <label><span class="req">프로젝트 유형</span><select name="type">${opt(C.TYPES, p.type)}</select></label>
+          <label><span class="req">담당팀</span><input name="team" value="${val(p.team)}"></label>
+          <label><span class="req">담당자</span><input name="owner" value="${val(p.owner)}"></label>
+          <label>데이터 구분<select name="isSample"><option value="0" ${!p.isSample ? 'selected' : ''}>실제 데이터</option><option value="1" ${p.isSample ? 'selected' : ''}>샘플 데이터</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset class="fs"><legend>일정정보 · 진행정보</legend>
+        <div class="form-grid">
+          <label><span class="req">시작일</span><input type="date" name="startDate" value="${val(p.startDate)}"></label>
+          <label><span class="req">완료 예정일</span><input type="date" name="endDate" value="${val(p.endDate)}"></label>
+          <label>프로젝트 진행률(%)<input type="number" name="progress" min="0" max="100" step="1" value="${val(p.progress)}"></label>
+          <label>프로젝트 상태<select name="status">${opt(C.STATUSES, p.status)}</select></label>
+        </div>
+        <div class="hint" id="statusHint"></div>
+      </fieldset>
+      <fieldset class="fs"><legend>KPI 정보 · 성과정보</legend>
+        <div class="form-grid">
+          <label class="span2"><span class="req">KPI 항목</span><input name="kpiName" value="${val(p.kpiName)}" placeholder="예: 불량률, 시간당 생산량"></label>
+          <label>KPI 단위<input name="kpiUnit" value="${val(p.kpiUnit)}" placeholder="예: %, EA/h"></label>
+          <label>KPI 유형<select name="kpiDirection">${opt(C.DIRECTIONS, p.kpiDirection)}</select></label>
+          <label>개선 전 기준값<input type="number" step="any" name="baseline" value="${val(p.baseline)}"></label>
+          <label>KPI 목표값<input type="number" step="any" name="target" value="${val(p.target)}"></label>
+          <label>KPI 실적값<input type="number" step="any" name="actual" value="${val(p.actual)}" placeholder="미입력 가능"></label>
+        </div>
+      </fieldset>
+      <fieldset class="fs"><legend>재무성과 · 효과금액 산출식</legend>
+        <div class="form-grid">
+          <label>산출식 유형<select name="formulaType">${fOpts}</select></label>
+          <label class="span2" id="customWrap">사용자 정의 산출식<input name="customFormula" value="${val(p.customFormula)}" placeholder="예: 개선수치 × 12 × 단가"></label>
+          <label id="lblUnit"><span id="lblUnitText">단위당 효과금액(원)</span><input type="number" step="any" name="unitValue" value="${val(p.unitValue)}"></label>
+          <label id="lblQty"><span id="lblQtyText">연간 적용 수량</span><input type="number" step="any" name="annualQty" value="${val(p.annualQty)}"></label>
+          <label>변수1<input type="number" step="any" name="p1" value="${val(p.p1)}"></label>
+          <label>변수2<input type="number" step="any" name="p2" value="${val(p.p2)}"></label>
+          <label>변수3<input type="number" step="any" name="p3" value="${val(p.p3)}"></label>
+          <label>효과 산출 기간<select name="effectPeriod">${opt(C.PERIODS, p.effectPeriod)}</select></label>
+          <label class="span2">산출 기간 설명<input name="periodNote" value="${val(p.periodNote)}" placeholder="예: 완료 후 12개월 기준, 2026.1~6월 실적"></label>
+        </div>
+        <div class="hint" id="formulaDesc"></div>
+        <div class="formula-box" id="formulaPreview"></div>
+        <div class="calc-out" id="calcOut"></div>
+        <div class="hint">사용 가능 변수: ${C.FORMULA_VARS.join(', ')} · 연산자: + − × ÷ ( ) — 계산 결과는 저장 시 목록·대시보드에 자동 반영됩니다.</div>
+      </fieldset>
+      <fieldset class="fs"><legend>기타</legend>
+        <div class="form-grid">
+          <label class="span4">주요 추진내용<textarea name="activities" rows="2">${esc(p.activities)}</textarea></label>
+          <label class="span4">비고<textarea name="remarks" rows="2">${esc(p.remarks)}</textarea></label>
+        </div>
+      </fieldset>`;
+  }
+
+  function readForm() {
+    const f = $('projectForm');
+    const g = n => f.elements[n] ? f.elements[n].value : '';
+    const n = name => { const v = g(name).trim(); return v === '' ? null : Number(v); };
+    return {
+      id: g('id'), name: g('name').trim(), type: g('type'), team: g('team').trim(), owner: g('owner').trim(),
+      isSample: g('isSample') === '1',
+      startDate: g('startDate'), endDate: g('endDate'), progress: n('progress'), status: g('status'),
+      kpiName: g('kpiName').trim(), kpiUnit: g('kpiUnit').trim(), kpiDirection: g('kpiDirection'),
+      baseline: n('baseline'), target: n('target'), actual: n('actual'),
+      formulaType: g('formulaType'), customFormula: g('customFormula').trim(),
+      unitValue: n('unitValue'), annualQty: n('annualQty'), p1: n('p1'), p2: n('p2'), p3: n('p3'),
+      effectPeriod: g('effectPeriod'), periodNote: g('periodNote').trim(),
+      activities: g('activities').trim(), remarks: g('remarks').trim()
+    };
+  }
+
+  function validate(p) {
+    const errs = [], bad = [];
+    if (!p.name) { errs.push('프로젝트명을 입력하세요.'); bad.push('name'); }
+    if (!p.team) { errs.push('담당팀을 입력하세요.'); bad.push('team'); }
+    if (!p.owner) { errs.push('담당자를 입력하세요.'); bad.push('owner'); }
+    if (!p.kpiName) { errs.push('KPI 항목을 입력하세요.'); bad.push('kpiName'); }
+    if (!p.startDate) { errs.push('시작일을 입력하세요.'); bad.push('startDate'); }
+    if (!p.endDate) { errs.push('완료 예정일을 입력하세요.'); bad.push('endDate'); }
+    if (p.startDate && p.endDate && p.endDate < p.startDate) { errs.push('완료 예정일이 시작일보다 빠릅니다.'); bad.push('endDate'); }
+    if (p.progress != null && (p.progress < 0 || p.progress > 100)) { errs.push('진행률은 0~100 사이여야 합니다.'); bad.push('progress'); }
+    if (p.baseline != null && p.target != null && p.baseline === p.target) { errs.push('KPI 목표값이 기준값과 같아 달성률을 계산할 수 없습니다.'); bad.push('target'); }
+    if (p.formulaType === 'custom') {
+      const e = App.formula.validate(p.customFormula);
+      if (e) { errs.push('사용자 정의 산출식 오류: ' + e); bad.push('customFormula'); }
+    }
+    return { errs, bad };
+  }
+
+  /* 실시간 계산 미리보기 */
+  function refresh() {
+    const p = readForm();
+    const fdef = C.FORMULAS[p.formulaType] || C.FORMULAS.default;
+    $('customWrap').style.display = p.formulaType === 'custom' ? '' : 'none';
+    $('lblUnitText').textContent = fdef.labels.단가 || '단가 (이 산출식에서는 미사용)';
+    $('lblQtyText').textContent = fdef.labels.수량 || '수량 (이 산출식에서는 미사용)';
+    $('formulaDesc').textContent = `${fdef.name}: ${fdef.desc}`;
+
+    const e = K.enrich(p);
+    const eff = e._eff;
+    const fmt = v => K.fmtNum(v, 4);
+    let html = `<span class="muted">산출식</span>  발생효과금액 = ${esc(eff.expr || '(입력 필요)')}\n`;
+    if (eff.state === 'error') html += `<span class="err">⚠ ${esc(eff.error)}</span>`;
+    else {
+      html += `<span class="muted">대입값</span>  ${esc(App.formula.substitute(eff.expr, eff.scope, fmt))}`;
+      if (eff.state === 'ok') html += ` = <span class="ok">${K.won(eff.amount)}</span>`;
+      else if (eff.state === 'noEffect') html += `\n<span class="err">⚠ KPI 개선수치가 0 이하(${K.fmtNum(e._imp)})이므로 효과금액은 0원(효과 없음)으로 처리됩니다.</span>`;
+      else html += `\n<span class="err">⚠ 미입력 값: ${esc(eff.missing.join(', '))} → 효과금액 산출불가</span>`;
+    }
+    html += `\n<span class="muted">산출기간</span>  ${esc(p.effectPeriod)}${p.periodNote ? ' · ' + esc(p.periodNote) : ''}`;
+    $('formulaPreview').innerHTML = html;
+
+    const impTxt = e._imp == null ? '미입력' : `${e._imp > 0 ? '+' : ''}${K.fmtNum(e._imp)} ${esc(p.kpiUnit)}`;
+    const rateCls = C.rateClass(e._rate);
+    $('calcOut').innerHTML = `
+      <div class="co"><span>KPI 개선수치 (${p.kpiDirection === '감소형' ? '기준값 − 실적값' : '실적값 − 기준값'})</span><strong>${impTxt}</strong></div>
+      <div class="co"><span>KPI 목표 달성률</span><strong class="${rateCls}">${e._rate == null ? '산출불가' : K.pct(e._rate)}</strong></div>
+      <div class="co"><span>발생효과금액 (${esc(p.effectPeriod)})</span><strong>${eff.state === 'ok' || eff.state === 'noEffect' ? K.won(eff.amount) : '산출불가'}</strong></div>
+      <div class="co"><span>표시 상태</span><strong>${e._status}${e._autoDelay ? ' (자동)' : ''}</strong></div>`;
+
+    $('statusHint').innerHTML = e._autoDelay
+      ? `<span class="rate-bad">완료 예정일(${esc(p.endDate)})이 지났으나 완료되지 않아 화면에는 '지연'으로 자동 표시됩니다.</span>`
+      : `진행률 구간: ${C.progressLabel(p.progress || 0)} (80~100% 정상 / 50~79% 중간 / 0~49% 초기)`;
+  }
+
+  function open(id) {
+    editingId = id || null;
+    const base = id ? App.store.get(id) : {
+      id: App.store.nextId(), name: '', type: App.state.filters.type || C.TYPES[0], team: '', owner: '',
+      isSample: false, startDate: K.todayStr(), endDate: '', progress: 0, status: '계획',
+      kpiName: '', kpiUnit: '', kpiDirection: '증가형', baseline: null, target: null, actual: null,
+      formulaType: 'default', customFormula: '', unitValue: null, annualQty: null, p1: null, p2: null, p3: null,
+      effectPeriod: '연간 환산', periodNote: '', activities: '', remarks: ''
+    };
+    if (!base) return;
+    const readOnly = !!(App.perm && !App.perm.write);
+    if (readOnly && !id) return;
+    openedAt = id ? (base.updatedAt || null) : null;
+    $('modalTitle').textContent = readOnly ? `프로젝트 보기 — ${base.id}` : id ? `프로젝트 수정 — ${base.id}` : '프로젝트 신규 등록';
+    $('projectForm').innerHTML = formHTML(base);
+    $('projectForm').querySelectorAll('input, select, textarea').forEach(el => { el.disabled = readOnly || el.disabled; });
+    $('btnDelete').style.display = id && !readOnly ? '' : 'none';
+    $('btnSave').style.display = readOnly ? 'none' : '';
+    $('btnCancel').textContent = readOnly ? '닫기' : '취소';
+    $('modal').hidden = false;
+    refresh();
+    renderMeta();
+    if (!readOnly) setTimeout(() => $('projectForm').elements.name.focus(), 0);
+  }
+
+  function close() { $('modal').hidden = true; editingId = null; openedAt = null; }
+
+  async function save() {
+    const p = readForm();
+    const { errs, bad } = validate(p);
+    $('projectForm').querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+    if (errs.length) {
+      $('formErrors').innerHTML = errs.map(esc).join('<br>');
+      bad.forEach(n => $('projectForm').elements[n] && $('projectForm').elements[n].classList.add('invalid'));
+      $('formErrors').scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (p.progress == null) p.progress = 0;
+    const btn = $('btnSave');
+    btn.disabled = true;
+    try {
+      if (editingId) {
+        await App.store.update(editingId, p, { expectUpdatedAt: openedAt });
+        App.toast('수정 내용을 저장했습니다.');
+      } else {
+        const rec = await App.store.add(p);
+        App.toast(`${rec.id} 프로젝트를 등록했습니다.`);
+      }
+      close();
+    } catch (e) {
+      if (e && e.code === 'conflict') {
+        const who = App.people.name(e.by) || '다른 사람';
+        const v = await App.ui.choose(
+          `내가 이 창을 연 뒤에 ${who}이(가) ${fmtTime(e.at)}에 이 프로젝트를 먼저 수정했습니다.\n\n· 최신 내용 보기: 내가 입력한 내용은 버리고 최신 내용을 다시 엽니다.\n· 내 내용으로 저장: 상대방의 수정 내용을 내 입력으로 덮어씁니다.`,
+          [{ label: '최신 내용 보기', value: 'reload', primary: true }, { label: '내 내용으로 저장', value: 'force', danger: true }],
+          '다른 사람이 먼저 수정함');
+        if (v === 'reload') open(editingId);
+        else if (v === 'force') { openedAt = e.at; btn.disabled = false; return save(); }
+      } else {
+        App.ui.alert('저장하지 못했습니다.\n\n' + ((e && e.message) || e), '저장 실패');
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  /** 수정 이력 + 다른 사람이 편집 중 변경했는지 표시 */
+  function renderMeta() {
+    const box = $('modalMeta');
+    if (!box) return;
+    const cur = editingId ? App.store.get(editingId) : null;
+    if (!cur) { box.innerHTML = ''; return; }
+    const parts = [];
+    if (openedAt && cur.updatedAt && cur.updatedAt !== openedAt) {
+      parts.push(`<div class="meta-warn">⚠ 이 창을 연 뒤 ${esc(App.people.name(cur.updatedBy) || '다른 사람')}이(가) ${fmtTime(cur.updatedAt)}에 이 프로젝트를 수정했습니다. 저장하면 어떻게 할지 묻습니다.</div>`);
+    }
+    const hist = Array.isArray(cur.history) ? cur.history.slice().reverse() : [];
+    const who = id => esc(App.people.name(id) || (id ? '알 수 없는 사용자' : ''));
+    const head = `최초 등록 ${cur.createdBy ? who(cur.createdBy) + ' · ' : ''}${fmtTime(cur.createdAt)} &nbsp;|&nbsp; 최종 수정 ${cur.updatedBy ? who(cur.updatedBy) + ' · ' : ''}${fmtTime(cur.updatedAt)}`;
+    parts.push(`<div class="meta-line">${head}</div>`);
+    if (hist.length) {
+      parts.push(`<details class="meta-hist"><summary>수정 기록 ${hist.length}건</summary><ul>${hist.map(h =>
+        `<li><b>${fmtTime(h.at)}</b> ${who(h.by) || '-'} — ${esc(h.action || '수정')}${h.fields && h.fields.length ? ': ' + esc(h.fields.join(', ')) : ''}</li>`).join('')}</ul></details>`);
+    }
+    box.innerHTML = parts.join('');
+  }
+
+  function init() {
+    $('projectForm').addEventListener('input', refresh);
+    $('projectForm').addEventListener('change', refresh);
+    $('modalClose').addEventListener('click', close);
+    $('btnCancel').addEventListener('click', close);
+    $('btnSave').addEventListener('click', save);
+    $('btnDelete').addEventListener('click', async () => {
+      const id = editingId;
+      const p = App.store.get(id);
+      if (!p) return;
+      if (!await App.ui.confirm(`[${p.id}] ${p.name}\n\n이 프로젝트를 삭제합니다. 되돌릴 수 없습니다.`, { ok: '삭제', danger: true, title: '프로젝트 삭제' })) return;
+      try { await App.store.remove(id); close(); App.toast('삭제했습니다.'); }
+      catch (e) { App.ui.alert('삭제하지 못했습니다.\n\n' + ((e && e.message) || e), '삭제 실패'); }
+    });
+    App.store.onChange(() => { if (!$('modal').hidden && editingId) renderMeta(); });
+    $('modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) close(); });
+  }
+
+  return { init, open, close, refreshMeta: () => { if (!$('modal').hidden && editingId) renderMeta(); } };
+})();
+
+/* ===== js/export.js ===== */
+/* 엑셀 다운로드, JSON 백업/복원 파일 처리 */
+App.io = (function () {
+  const C = App.config, K = App.calc;
+
+  function stamp() { return K.todayStr().replace(/-/g, ''); }
+
+  function download(filename, text, mime) { return App.saveFile(filename, text, mime); }
+
+  function effectText(p) {
+    const e = p._eff;
+    if (e.state === 'ok') return e.amount;
+    if (e.state === 'noEffect') return 0;
+    return null;
+  }
+  function effectNote(p) {
+    const e = p._eff;
+    return { ok: '정상 산출', noEffect: '효과 없음(개선수치≤0)', missing: '산출불가(미입력: ' + (e.missing || []).join(', ') + ')', error: '산출식 오류: ' + e.error }[e.state];
+  }
+
+  function exportExcel(list, scopeLabel) {
+    if (typeof XLSX === 'undefined') { App.ui.alert('엑셀 라이브러리를 불러오지 못했습니다.'); return; }
+    const rows = list.map(p => ({
+      '프로젝트 ID': p.id, '데이터 구분': p.isSample ? '샘플' : '실제', '프로젝트명': p.name, '담당팀': p.team,
+      '프로젝트 유형': p.type, '담당자': p.owner, '시작일': p.startDate, '완료 예정일': p.endDate,
+      'KPI 항목': p.kpiName, 'KPI 단위': p.kpiUnit, 'KPI 유형': p.kpiDirection,
+      '개선 전 기준값': p.baseline, 'KPI 목표': p.target, 'KPI 실적': p.actual,
+      'KPI 개선수치': p._imp, 'KPI 달성률(%)': p._rate,
+      '프로젝트 진행률(%)': p.progress, '입력 상태': p.status, '표시 상태': p._status + (p._autoDelay ? '(자동)' : ''),
+      '산출식 유형': (C.FORMULAS[p.formulaType] || {}).name, '산출식': p._eff.expr,
+      '단위당 효과금액(원)': p.unitValue, '연간 적용 수량': p.annualQty, '변수1': p.p1, '변수2': p.p2, '변수3': p.p3,
+      '발생효과금액(원)': effectText(p), '산출 결과': effectNote(p),
+      '산출 기간': p.effectPeriod, '산출 기간 설명': p.periodNote,
+      '주요 추진내용': p.activities, '비고': p.remarks
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    ws['!cols'] = Object.keys(rows[0] || { a: 1 }).map(k => ({ wch: Math.min(40, Math.max(10, k.length * 2 + 2)) }));
+    // 금액 열 천단위 서식
+    const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+    const headers = Object.keys(rows[0] || {});
+    ['단위당 효과금액(원)', '발생효과금액(원)'].forEach(h => {
+      const c = headers.indexOf(h); if (c < 0) return;
+      for (let r = 1; r <= range.e.r; r++) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; if (cell && cell.t === 'n') cell.z = '#,##0'; }
+    });
+
+    const sumRows = C.TYPES.map(t => {
+      const s = K.summarize(list.filter(p => p.type === t));
+      return { '프로젝트 유형': t, '건수': s.count, '완료': s.done, '진행 중': s.active, '지연': s.delayed,
+        '평균 진행률(%)': round1(s.avgProgress), '평균 KPI 달성률(%)': s.avgRate == null ? null : round1(s.avgRate),
+        '목표 달성 건수': s.achievedCount, '발생효과금액 합계(원)': s.totalEffect };
+    });
+    const tot = K.summarize(list);
+    sumRows.push({ '프로젝트 유형': '합계', '건수': tot.count, '완료': tot.done, '진행 중': tot.active, '지연': tot.delayed,
+      '평균 진행률(%)': round1(tot.avgProgress), '평균 KPI 달성률(%)': tot.avgRate == null ? null : round1(tot.avgRate),
+      '목표 달성 건수': tot.achievedCount, '발생효과금액 합계(원)': tot.totalEffect });
+    const ws2 = XLSX.utils.json_to_sheet(sumRows);
+    ws2['!cols'] = Object.keys(sumRows[0]).map(() => ({ wch: 18 }));
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, '프로젝트 목록');
+    XLSX.utils.book_append_sheet(wb, ws2, '유형별 요약');
+    return App.saveWorkbook(wb, `성과개선_프로젝트_${scopeLabel}_${stamp()}.xlsx`);
+  }
+  const round1 = v => Math.round(v * 10) / 10;
+
+  function backup() {
+    download(`성과개선_백업_${stamp()}.json`, App.store.backupJSON(), 'application/json');
+  }
+
+  function restoreFromFile(file) {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const canReplace = App.perm ? App.perm.admin : true;
+        const btns = [{ label: '취소', value: null }];
+        if (canReplace) btns.push({ label: '전체 교체', value: 'replace', danger: true });
+        btns.push({ label: '병합', value: 'merge', primary: true });
+        const mode = await App.ui.choose('백업 파일을 어떻게 적용할까요?\n\n· 병합: 기존 데이터는 유지하고, 같은 ID는 파일 내용으로 덮어씁니다.\n· 전체 교체: 기존 데이터를 모두 지우고 파일 내용으로 바꿉니다.', btns, 'JSON 백업 복원');
+        if (!mode) return;
+        if (mode === 'replace' && !await App.ui.confirm(`현재 데이터 ${App.store.all().length}건을 모두 지우고 백업 파일로 바꿉니다. 되돌릴 수 없습니다.`, { ok: '전체 교체', danger: true })) return;
+        const n = await App.store.restoreJSON(reader.result, mode);
+        App.toast(`${n}건을 ${mode === 'merge' ? '병합' : '복원'}했습니다.`);
+      } catch (e) {
+        App.ui.alert('복원하지 못했습니다.\n\n' + (e.message || e), '복원 실패');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  return { exportExcel, backup, restoreFromFile };
+})();
+
+/* ===== js/import.js ===== */
+/*
+ * 엑셀(.xlsx/.xls/.csv) 업로드 → 열 이름 자동 매칭 → 값 변환·검증 → 미리보기 → 적용
+ * 이 앱에서 내려받은 엑셀과 업로드 양식을 그대로 다시 올릴 수 있고,
+ * 열 순서가 달라도, 비슷한 열 이름(예: '과제명', '진행률', '종료일')도 인식한다.
+ * 개선수치·달성률·효과금액 같은 계산 열은 읽지 않고 항상 다시 계산한다.
+ */
+App.importer = (function () {
+  const C = App.config, K = App.calc;
+  const $ = id => document.getElementById(id);
+  const esc = s => App.table.esc(s);
+
+  /* 필드 → 인식할 열 이름(앞에 있을수록 우선) */
+  const FIELDS = [
+    ['id', '프로젝트 ID', ['프로젝트 ID', 'ID', '과제번호', '과제 ID', '프로젝트번호', '관리번호']],
+    ['name', '프로젝트명', ['프로젝트명', '과제명', '프로젝트 이름', '과제 이름']],
+    ['team', '담당팀', ['담당팀', '담당부서', '부서', '팀', '주관팀']],
+    ['type', '프로젝트 유형', ['프로젝트 유형', '유형', '과제 유형', '분류', '구분 유형']],
+    ['owner', '담당자', ['담당자', '책임자', 'PM', '과제리더', '리더']],
+    ['startDate', '시작일', ['시작일', '착수일', '시작 일자', '시작예정일']],
+    ['endDate', '완료 예정일', ['완료 예정일', '완료예정일', '종료 예정일', '종료일', '완료일', '마감일']],
+    ['kpiName', 'KPI 항목', ['KPI 항목', 'KPI', 'KPI명', '성과지표', '지표']],
+    ['kpiUnit', 'KPI 단위', ['KPI 단위', '단위']],
+    ['kpiDirection', 'KPI 유형', ['KPI 유형', 'KPI 방향', '지표 유형', '증감 유형', '개선 방향']],
+    ['baseline', '개선 전 기준값', ['개선 전 기준값', '기준값', '개선전', '개선 전', 'Baseline']],
+    ['target', 'KPI 목표', ['KPI 목표', 'KPI 목표값', '목표값', '목표']],
+    ['actual', 'KPI 실적', ['KPI 실적', 'KPI 실적값', '실적값', '실적']],
+    ['progress', '프로젝트 진행률(%)', ['프로젝트 진행률(%)', '진행률(%)', '진행률', '프로젝트 진행률', '진척률']],
+    ['status', '프로젝트 상태', ['입력 상태', '프로젝트 상태', '상태', '진행 상태']],
+    ['statusDisp', '표시 상태', ['표시 상태']],
+    ['formulaType', '산출식 유형', ['산출식 유형', '산출 방식', '효과 산출식 유형']],
+    ['customFormula', '산출식', ['산출식', '사용자 정의 산출식', '효과금액 산출식']],
+    ['unitValue', '단위당 효과금액(원)', ['단위당 효과금액(원)', '단위당 효과금액', '단가', '단위 효과금액']],
+    ['annualQty', '연간 적용 수량', ['연간 적용 수량', '연간 적용 횟수', '연간 적용 시간', '적용 수량', '수량']],
+    ['p1', '변수1', ['변수1']], ['p2', '변수2', ['변수2']], ['p3', '변수3', ['변수3']],
+    ['effectPeriod', '산출 기간', ['산출 기간', '효과 산출 기간', '산출기간 구분']],
+    ['periodNote', '산출 기간 설명', ['산출 기간 설명', '산출기간 비고']],
+    ['activities', '주요 추진내용', ['주요 추진내용', '주요 추진 내용', '추진내용', '추진 내용']],
+    ['remarks', '비고', ['비고', '메모', '특이사항']],
+    ['isSample', '데이터 구분', ['데이터 구분']]
+  ];
+  /* 이 앱이 계산하는 열 — 업로드 시 무시(재계산) */
+  const COMPUTED = ['KPI 개선수치', '개선수치', 'KPI 달성률(%)', 'KPI 달성률', '달성률', '발생효과금액(원)', '발생효과금액', '효과금액', '산출 결과'];
+
+  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\(.*?\)/g, '').replace(/[^0-9a-z가-힣]/g, '');
+
+  /* ---------- 값 변환 ---------- */
+  function toNum(v, warn, label) {
+    if (v == null) return null;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+    const s = String(v).replace(/[,\s원%]/g, '').replace(/[−–]/g, '-');
+    if (s === '' || s === '-' || s === '미입력') return null;
+    const n = Number(s);
+    if (Number.isNaN(n)) { warn(`${label} "${v}"는 숫자가 아니어서 미입력으로 처리`); return null; }
+    return n;
+  }
+  const pad = n => String(n).padStart(2, '0');
+  function toDate(v, warn, label) {
+    if (v == null || v === '') return '';
+    if (v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${pad(v.getMonth() + 1)}-${pad(v.getDate())}`;
+    if (typeof v === 'number') {
+      const d = XLSX.SSF.parse_date_code(v);
+      if (d && d.y > 1900) return `${d.y}-${pad(d.m)}-${pad(d.d)}`;
+    }
+    const s = String(v).trim();
+    let m = s.match(/^(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/);
+    if (!m) m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if (m) {
+      const y = +m[1], mo = +m[2], d = +m[3];
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return `${y}-${pad(mo)}-${pad(d)}`;
+    }
+    warn(`${label} "${v}"를 날짜로 읽을 수 없어 미입력으로 처리`);
+    return '';
+  }
+  function toType(v, warn) {
+    const s = String(v || '').trim();
+    if (!s) { warn('프로젝트 유형이 없어 "기타"로 지정'); return '기타'; }
+    const hit = C.TYPES.find(t => norm(t) === norm(s));
+    if (hit) return hit;
+    const rules = [['생산성', '생산성 향상'], ['품질', '품질 개선'], ['불량', '품질 개선'], ['원가', '원가 절감'], ['비용', '원가 절감'],
+      ['에너지', '에너지 절감'], ['전력', '에너지 절감'], ['설비', '설비 효율 개선'], ['안전', '안전 및 환경 개선'], ['환경', '안전 및 환경 개선']];
+    const r = rules.find(([k]) => s.includes(k));
+    if (r) return r[1];
+    warn(`프로젝트 유형 "${s}"를 인식하지 못해 "기타"로 지정`);
+    return '기타';
+  }
+  function toStatus(v, progress, warn) {
+    const s = norm(String(v || '').replace('(자동)', ''));
+    const map = { '계획': '계획', '대기': '계획', '예정': '계획', '진행중': '진행 중', '진행': '진행 중', '추진중': '진행 중',
+      '완료': '완료', '종료': '완료', '지연': '지연', '보류': '보류', '중단': '보류' };
+    if (map[s]) return map[s];
+    const guess = progress >= 100 ? '완료' : progress > 0 ? '진행 중' : '계획';
+    warn(v ? `상태 "${v}"를 인식하지 못해 진행률 기준으로 "${guess}" 지정` : `상태가 없어 진행률 기준으로 "${guess}" 지정`);
+    return guess;
+  }
+  function toDirection(v, b, t, warn) {
+    const s = String(v || '');
+    if (/감소|↓|낮을수록|down/i.test(s)) return '감소형';
+    if (/증가|↑|높을수록|up/i.test(s)) return '증가형';
+    if (b != null && t != null) {
+      const d = t < b ? '감소형' : '증가형';
+      warn(`KPI 유형이 없어 목표값 기준으로 "${d}" 판단`);
+      return d;
+    }
+    return '증가형';
+  }
+  function toFormula(typeVal, exprVal, warn) {
+    const t = norm(typeVal), e = String(exprVal || '').trim();
+    let key = Object.keys(C.FORMULAS).find(k => norm(k) === t || norm(C.FORMULAS[k].name) === t);
+    if (!key && t) { if (t.includes('사용자')) key = 'custom'; else warn(`산출식 유형 "${typeVal}"를 인식하지 못함`); }
+    if (key && key !== 'custom') return { formulaType: key, customFormula: '' };
+    if (e) {
+      // 템플릿 식과 같은 식이면 템플릿으로, 다르면 사용자 정의로
+      if (!key) {
+        const same = Object.keys(C.FORMULAS).find(k => k !== 'custom' && norm(C.FORMULAS[k].expr) === norm(e));
+        if (same) return { formulaType: same, customFormula: '' };
+      }
+      const err = App.formula.validate(e);
+      if (err) warn(`산출식 "${e}" 오류: ${err}`);
+      return { formulaType: 'custom', customFormula: e };
+    }
+    if (key === 'custom') warn('사용자 정의 산출식인데 산출식이 비어 있음');
+    return { formulaType: key || 'default', customFormula: '' };
+  }
+
+  /* ---------- 시트 읽기 ---------- */
+  function pickSheet(wb) {
+    const named = wb.SheetNames.find(n => /프로젝트|목록|과제|업로드|입력/.test(n));
+    // 프로젝트명 열이 있는 첫 시트
+    const ordered = named ? [named, ...wb.SheetNames.filter(n => n !== named)] : wb.SheetNames;
+    for (const n of ordered) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null, raw: true });
+      const h = findHeaderRow(rows);
+      if (h >= 0) return { name: n, rows, headerRow: h };
+    }
+    return null;
+  }
+  function findHeaderRow(rows) {
+    const names = ['프로젝트명', '과제명', '프로젝트이름', '과제이름'];
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      if ((rows[i] || []).some(c => names.includes(norm(c)))) return i;
+    }
+    return -1;
+  }
+
+  function mapColumns(headers) {
+    const used = new Set(), map = {}, matched = [];
+    FIELDS.forEach(([field, label, aliases]) => {
+      for (const a of aliases) {
+        const idx = headers.findIndex((h, i) => !used.has(i) && norm(h) && norm(h) === norm(a));
+        if (idx >= 0) { used.add(idx); map[field] = idx; matched.push({ header: headers[idx], label }); break; }
+      }
+    });
+    const computed = [], ignored = [];
+    headers.forEach((h, i) => {
+      if (used.has(i) || !String(h == null ? '' : h).trim()) return;
+      (COMPUTED.some(c => norm(c) === norm(h)) ? computed : ignored).push(String(h));
+    });
+    return { map, matched, computed, ignored };
+  }
+
+  /** 워크북 → { records, issues, ... } */
+  function parseWorkbook(wb) {
+    const sheet = pickSheet(wb);
+    if (!sheet) throw new Error('"프로젝트명" 열을 찾지 못했습니다. 첫 15행 안에 열 제목 행이 있어야 합니다. [엑셀 양식]을 내려받아 참고하세요.');
+    const headers = sheet.rows[sheet.headerRow].map(h => h == null ? '' : String(h).trim());
+    const cols = mapColumns(headers);
+    const data = sheet.rows.slice(sheet.headerRow + 1);
+    const get = (row, f) => cols.map[f] == null ? null : row[cols.map[f]];
+    const blank = v => v == null || String(v).trim() === '';
+
+    // 진행률이 0~1 사이 소수로만 들어있으면(엑셀 % 서식) ×100
+    let progressScale = 1;
+    if (cols.map.progress != null) {
+      const vals = data.map(r => get(r, 'progress')).filter(v => typeof v === 'number');
+      if (vals.length && vals.every(v => v >= 0 && v <= 1) && vals.some(v => v > 0)) progressScale = 100;
+    }
+
+    const records = [], issues = [], seenIds = new Set();
+    let skipped = 0, emptyRows = 0;
+    data.forEach((row, i) => {
+      const excelRow = sheet.headerRow + i + 2;
+      if (!row || row.every(blank)) { emptyRows++; return; }
+      const warns = [];
+      const warn = m => warns.push(m);
+      const name = String(get(row, 'name') == null ? '' : get(row, 'name')).trim();
+      if (!name) { skipped++; issues.push({ row: excelRow, level: 'error', msg: '프로젝트명이 없어 제외' }); return; }
+
+      const baseline = toNum(get(row, 'baseline'), warn, '기준값');
+      const target = toNum(get(row, 'target'), warn, 'KPI 목표');
+      const actual = toNum(get(row, 'actual'), warn, 'KPI 실적');
+      let progress = toNum(get(row, 'progress'), warn, '진행률');
+      if (progress != null) progress = Math.round(progress * progressScale * 10) / 10;
+      if (progress != null && (progress < 0 || progress > 100)) { warn(`진행률 ${progress}%를 0~100 범위로 보정`); progress = Math.min(100, Math.max(0, progress)); }
+      const statusSrc = !blank(get(row, 'status')) ? get(row, 'status') : get(row, 'statusDisp');
+      const startDate = toDate(get(row, 'startDate'), warn, '시작일');
+      const endDate = toDate(get(row, 'endDate'), warn, '완료 예정일');
+      if (startDate && endDate && endDate < startDate) warn('완료 예정일이 시작일보다 빠름');
+      if (!endDate) warn('완료 예정일 미입력 — 자동 지연 판정 불가');
+      if (baseline != null && target != null && baseline === target) warn('목표값이 기준값과 같아 달성률 산출불가');
+
+      let id = String(get(row, 'id') == null ? '' : get(row, 'id')).trim();
+      if (id && !/^[A-Za-z0-9_\-.~:@+]{1,100}$/.test(id) || id === '.' || id === '..') { warn(`ID "${id}"에 쓸 수 없는 문자(한글·공백 등)가 있어 새 ID를 부여`); id = ''; }
+      if (id && seenIds.has(id)) { warn(`파일 안에서 ID ${id}가 중복되어 새 ID를 부여`); id = ''; }
+      if (id) seenIds.add(id);
+
+      const f = toFormula(get(row, 'formulaType'), get(row, 'customFormula'), warn);
+      const rec = {
+        id, name,
+        team: String(get(row, 'team') || '').trim(),
+        type: toType(get(row, 'type'), warn),
+        owner: String(get(row, 'owner') || '').trim(),
+        startDate, endDate,
+        kpiName: String(get(row, 'kpiName') || '').trim(),
+        kpiUnit: String(get(row, 'kpiUnit') || '').trim(),
+        kpiDirection: toDirection(get(row, 'kpiDirection'), baseline, target, warn),
+        baseline, target, actual,
+        unitValue: toNum(get(row, 'unitValue'), warn, '단위당 효과금액'),
+        annualQty: toNum(get(row, 'annualQty'), warn, '연간 적용 수량'),
+        formulaType: f.formulaType, customFormula: f.customFormula,
+        p1: toNum(get(row, 'p1'), warn, '변수1'), p2: toNum(get(row, 'p2'), warn, '변수2'), p3: toNum(get(row, 'p3'), warn, '변수3'),
+        effectPeriod: /실적/.test(String(get(row, 'effectPeriod') || '')) ? '실적 기간' : '연간 환산',
+        periodNote: String(get(row, 'periodNote') || '').trim(),
+        progress: progress == null ? 0 : progress,
+        status: toStatus(statusSrc, progress || 0, warn),
+        activities: String(get(row, 'activities') || '').trim(),
+        remarks: String(get(row, 'remarks') || '').trim(),
+        isSample: String(get(row, 'isSample') || '').trim() === '샘플'
+      };
+      records.push({ rec, row: excelRow });
+      warns.forEach(m => issues.push({ row: excelRow, level: 'warn', msg: m, name }));
+    });
+
+    if (!records.length) throw new Error('가져올 프로젝트 행이 없습니다. (프로젝트명이 있는 행만 가져옵니다)');
+    return { sheetName: sheet.name, headerRow: sheet.headerRow + 1, cols, records, issues, skipped, emptyRows, progressScale };
+  }
+
+  /* ---------- 미리보기 ---------- */
+  let pending = null;
+
+  function defaultMode() {
+    const all = App.store.all();
+    return all.length && all.every(p => p.isSample) ? 'replaceSamples' : 'merge';
+  }
+
+  function countFor(mode) {
+    const cur = App.store.all();
+    const base = mode === 'replace' ? [] : mode === 'replaceSamples' ? cur.filter(p => !p.isSample) : cur;
+    const ids = new Set(base.map(p => p.id));
+    let upd = 0, add = 0;
+    pending.parsed.records.forEach(({ rec }) => { if (rec.id && ids.has(rec.id)) upd++; else add++; });
+    const removed = mode === 'replace' ? cur.length : mode === 'replaceSamples' ? cur.length - base.length : 0;
+    return { add, upd, removed, after: base.length + add };
+  }
+
+  function renderPreview() {
+    const P = pending.parsed;
+    const mode = document.querySelector('input[name="impMode"]:checked').value;
+    const c = countFor(mode);
+    const warnRows = new Set(P.issues.filter(x => x.level === 'warn').map(x => x.row)).size;
+
+    $('impSummary').innerHTML = `
+      <div class="co"><span>파일 / 시트</span><strong style="font-size:14px">${esc(pending.fileName)}<br><small class="muted">시트 "${esc(P.sheetName)}" · 제목 ${P.headerRow}행</small></strong></div>
+      <div class="co"><span>가져올 프로젝트</span><strong>${P.records.length}건</strong></div>
+      <div class="co"><span>신규 추가 / ID 일치 갱신</span><strong>${c.add} / ${c.upd}건</strong></div>
+      <div class="co"><span>적용 후 전체</span><strong>${c.after}건</strong>${c.removed ? `<small class="rate-bad"> (기존 ${c.removed}건 삭제)</small>` : ''}</div>`;
+
+    $('impColumns').innerHTML =
+      `<div><b>인식한 열 ${P.cols.matched.length}개</b> ${P.cols.matched.map(m => `<span class="chip" title="→ ${esc(m.label)}">${esc(m.header)}${norm(m.header) !== norm(m.label) ? ' → ' + esc(m.label) : ''}</span>`).join(' ')}</div>` +
+      (P.cols.computed.length ? `<div class="hint">자동 계산되는 열(파일 값 대신 다시 계산): ${P.cols.computed.map(esc).join(', ')}</div>` : '') +
+      (P.cols.ignored.length ? `<div class="hint">인식하지 못해 무시한 열: ${P.cols.ignored.map(esc).join(', ')}</div>` : '') +
+      (P.progressScale === 100 ? `<div class="hint">진행률이 0~1 소수(엑셀 % 서식)로 되어 있어 ×100 했습니다.</div>` : '');
+
+    const errs = P.issues.filter(x => x.level === 'error');
+    const warns = P.issues.filter(x => x.level === 'warn');
+    $('impIssues').innerHTML = (errs.length || warns.length)
+      ? `<div class="hint"><b class="rate-bad">제외 ${P.skipped}행</b> · <b class="rate-warn">확인 필요 ${warnRows}행(${warns.length}건)</b> — 경고 행도 가져오며, 가져온 뒤 목록에서 수정할 수 있습니다.</div>
+         <ul class="issue-list">${P.issues.slice(0, 60).map(x => `<li class="${x.level === 'error' ? 'rate-bad' : ''}">${x.row}행${x.name ? ' · ' + esc(x.name) : ''}: ${esc(x.msg)}</li>`).join('')}${P.issues.length > 60 ? `<li>… 외 ${P.issues.length - 60}건</li>` : ''}</ul>`
+      : `<div class="hint rate-ok">모든 행이 문제없이 인식되었습니다.</div>`;
+
+    const rows = P.records.slice(0, 8).map(({ rec, row }) => {
+      const e = K.enrich(rec);
+      return `<tr><td>${row}</td><td>${esc(rec.id) || '<i class="na">자동</i>'}</td><td>${esc(rec.name)}</td><td>${esc(rec.type)}</td>
+        <td>${e._status}${e._autoDelay ? '(자동)' : ''}</td><td class="r">${K.fmtNum(rec.baseline)} → ${K.fmtNum(rec.target)} / ${K.fmtNum(rec.actual)}</td>
+        <td class="r ${C.rateClass(e._rate)}">${e._rate == null ? '산출불가' : K.pct(e._rate)}</td>
+        <td class="r">${e._eff.state === 'ok' ? K.won(e._amount) : e._eff.state === 'noEffect' ? '효과 없음' : '<i class="na">산출불가</i>'}</td></tr>`;
+    }).join('');
+    $('impPreview').innerHTML = `<table class="grid"><thead><tr><th>엑셀 행</th><th>ID</th><th>프로젝트명</th><th>유형</th><th>상태</th><th class="r">기준 → 목표 / 실적</th><th class="r">달성률</th><th class="r">효과금액</th></tr></thead><tbody>${rows}</tbody></table>` +
+      (P.records.length > 8 ? `<div class="hint">처음 8건만 표시 — 전체 ${P.records.length}건을 가져옵니다.</div>` : '');
+
+    $('btnImpApply').textContent = `${P.records.length}건 적용`;
+  }
+
+  function openPreview(fileName, parsed) {
+    pending = { fileName, parsed };
+    const replaceOpt = document.querySelector('input[name="impMode"][value="replace"]');
+    if (replaceOpt) replaceOpt.closest('label').hidden = !!(App.perm && !App.perm.admin);
+    const m = defaultMode();
+    document.querySelectorAll('input[name="impMode"]').forEach(r => { r.checked = r.value === m; });
+    $('importModal').hidden = false;
+    renderPreview();
+  }
+
+  async function apply() {
+    if (!pending) return;
+    const mode = document.querySelector('input[name="impMode"]:checked').value;
+    const c = countFor(mode);
+    if (c.removed && !await App.ui.confirm(`기존 데이터 ${c.removed}건이 삭제됩니다. 되돌릴 수 없습니다.\n필요하면 먼저 JSON 백업을 받으세요.`, { ok: '삭제하고 적용', danger: true })) return;
+    const records = pending.parsed.records.map(x => x.rec);
+    $('importModal').hidden = true;
+    pending = null;
+    let r;
+    try { r = await App.store.importProjects(records, mode); }
+    catch (e) { App.ui.alert('엑셀 내용을 저장하지 못했습니다.\n\n' + (e.message || e), '적용 실패'); return; }
+    App.state.filters = { search: '', owner: '', type: '', status: '', source: '', flag: '' };
+    App.state.page = 1; App.table.syncControls(); App.render();
+    App.toast(`엑셀 적용 완료 — 신규 ${r.added}건, 갱신 ${r.updated}건${r.removed ? `, 삭제 ${r.removed}건` : ''}${r.failed ? `, 실패 ${r.failed}건` : ''}`);
+  }
+
+  /* ---------- 파일 처리 ---------- */
+  function handleFile(file) {
+    if (typeof XLSX === 'undefined') { App.ui.alert('엑셀 라이브러리를 불러오지 못했습니다.'); return; }
+    if (App.perm && !App.perm.write) { App.ui.alert('보기 권한만 있어 데이터를 올릴 수 없습니다. 편집 권한은 페이지 소유자에게 요청하세요.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array', cellDates: true });
+        openPreview(file.name, parseWorkbook(wb));
+      } catch (e) {
+        App.ui.alert('엑셀을 읽지 못했습니다.\n\n' + e.message, '엑셀 업로드');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  /* ---------- 업로드 양식 ---------- */
+  function downloadTemplate() {
+    const head = ['프로젝트 ID', '프로젝트명', '담당팀', '프로젝트 유형', '담당자', '시작일', '완료 예정일',
+      'KPI 항목', 'KPI 단위', 'KPI 유형', '개선 전 기준값', 'KPI 목표', 'KPI 실적',
+      '프로젝트 진행률(%)', '프로젝트 상태', '산출식 유형', '산출식', '단위당 효과금액(원)', '연간 적용 수량', '변수1', '변수2', '변수3',
+      '산출 기간', '산출 기간 설명', '주요 추진내용', '비고'];
+    const ex = [
+      ['', '(예시) 냉연 1라인 불량률 저감', '품질보증팀', '품질 개선', '홍길동', '2026-03-02', '2026-12-31',
+        '불량률', '%', '감소형', 3.2, 2.0, 2.4, 70, '진행 중', '불량률 개선', '', 15000, 500000, '', '', '',
+        '연간 환산', '현재 실적 기준 연간 환산', '불량 유형 파레토 분석 및 검사기준 강화', '예시 행 — 삭제 후 사용'],
+      ['', '(예시) 조립 A라인 재작업 시간 단축', '생산1팀', '생산성 향상', '홍길동', '2026-05-01', '2027-02-28',
+        '재작업 시간', '시간/월', '감소형', 200, 120, 150, 40, '진행 중', '사용자 정의', '개선수치 × 12 × 단가', 45000, '', '', '', '',
+        '연간 환산', '월 절감시간 × 12개월', '초품 검사 강화', '예시 행 — 삭제 후 사용']
+    ];
+    const ws = XLSX.utils.aoa_to_sheet([head, ...ex]);
+    ws['!cols'] = head.map(h => ({ wch: Math.max(12, h.length * 2) }));
+    ws['!cols'][1] = { wch: 34 }; ws['!cols'][24] = { wch: 36 };
+
+    const guide = [
+      ['항목', '입력 방법'],
+      ['필수', '프로젝트명 (없는 행은 제외). 나머지는 비워도 가져오며 "미입력"으로 표시됩니다.'],
+      ['프로젝트 ID', '비우면 PRJ-### 자동 부여. 기존과 같은 ID면 [병합] 시 그 프로젝트를 갱신합니다.'],
+      ['프로젝트 유형', C.TYPES.join(' / ')],
+      ['프로젝트 상태', C.STATUSES.join(' / ') + ' (완료 예정일이 지났는데 미완료면 화면에 자동 지연 표시)'],
+      ['KPI 유형', '증가형(높을수록 좋음) / 감소형(낮을수록 좋음). 비우면 목표값과 기준값으로 판단'],
+      ['진행률', '0~100 숫자 또는 % 서식 모두 가능'],
+      ['날짜', '2026-03-02, 2026.3.2, 20260302, 엑셀 날짜 서식 모두 가능'],
+      ['산출식 유형', Object.values(C.FORMULAS).map(f => `${f.name}: ${f.desc}`).join('\n')],
+      ['산출식', '산출식 유형이 "사용자 정의"일 때만 입력. 사용 가능 변수: ' + C.FORMULA_VARS.join(', ') + ' / 연산자 + − × ÷ ( )'],
+      ['단위당 효과금액 / 연간 적용 수량', '산출식 유형에 따라 의미가 달라집니다 (예: 에너지 절감 → 에너지 단가 / 연간 적용 횟수)'],
+      ['산출 기간', '연간 환산 / 실적 기간'],
+      ['자동 계산 열', 'KPI 개선수치, 달성률, 발생효과금액은 입력하지 않아도 자동 계산됩니다 (입력해도 무시하고 다시 계산).'],
+      ['다른 양식', '열 순서가 달라도 되고, 과제명·진행률·종료일 같은 비슷한 열 이름도 인식합니다. 이 앱의 [엑셀 다운로드] 파일도 그대로 다시 올릴 수 있습니다.']
+    ];
+    const ws2 = XLSX.utils.aoa_to_sheet(guide);
+    ws2['!cols'] = [{ wch: 26 }, { wch: 110 }];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, '프로젝트 입력');
+    XLSX.utils.book_append_sheet(wb, ws2, '작성 안내');
+    return App.saveWorkbook(wb, '성과개선_프로젝트_업로드양식.xlsx');
+  }
+
+  /* ---------- 초기화: 버튼·드래그앤드롭 ---------- */
+  function init() {
+    $('btnImport').addEventListener('click', () => $('fileImport').click());
+    $('fileImport').addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); e.target.value = ''; });
+    $('btnTemplate').addEventListener('click', downloadTemplate);
+    $('btnImpApply').addEventListener('click', apply);
+    $('btnImpCancel').addEventListener('click', () => { $('importModal').hidden = true; pending = null; });
+    $('impClose').addEventListener('click', () => { $('importModal').hidden = true; pending = null; });
+    document.querySelectorAll('input[name="impMode"]').forEach(r => r.addEventListener('change', renderPreview));
+
+    const overlay = $('dropOverlay');
+    let depth = 0;
+    const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+    window.addEventListener('dragenter', e => { if (!hasFile(e)) return; e.preventDefault(); depth++; overlay.hidden = false; });
+    window.addEventListener('dragover', e => { if (hasFile(e)) e.preventDefault(); });
+    window.addEventListener('dragleave', e => { if (!hasFile(e)) return; depth--; if (depth <= 0) { depth = 0; overlay.hidden = true; } });
+    window.addEventListener('drop', e => {
+      if (!hasFile(e)) return;
+      e.preventDefault(); depth = 0; overlay.hidden = true;
+      const f = e.dataTransfer.files[0]; if (!f) return;
+      if (/\.json$/i.test(f.name)) App.io.restoreFromFile(f);
+      else if (/\.(xlsx|xlsm|xls|csv)$/i.test(f.name)) handleFile(f);
+      else App.ui.alert('엑셀(.xlsx, .xls, .csv) 또는 JSON 백업 파일만 올릴 수 있습니다.');
+    });
+  }
+
+  return { init, handleFile, parseWorkbook, downloadTemplate };
+})();
+
+/* ===== shared/js/shared-boot.js ===== */
+/*
+ * 공유 페이지 전용 연결부
+ * - 접속자 확인과 권한(보기 전용 / 편집 / 관리)
+ * - 수정자 이름 표시(저장은 사용자 ID만, 이름은 볼 때마다 조회)
+ * - 파일 저장을 claude.ai 다운로드 기능으로 연결
+ * - 최근 변경 내역 패널
+ */
+App.SHARED = true;
+App.perm = { write: false, admin: false };   // 확인 전에는 편집 버튼을 숨긴다
+App.loading = true;
+
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let user = null;
+
+  /* ---------- 사람 이름 ---------- */
+  const names = {};
+  let pendingIds = new Set();
+  let resolving = false;
+  App.people = {
+    name: id => (id && names[id]) || (id && id === App.myId ? '나' : ''),
+    async refresh(ids) {
+      if (!user) return;
+      ids.forEach(id => { if (id && !(id in names)) pendingIds.add(id); });
+      if (resolving || !pendingIds.size) return;
+      resolving = true;
+      const batch = [...pendingIds]; pendingIds = new Set();
+      try {
+        const ps = await user.profiles(batch);
+        let changed = false;
+        batch.forEach(id => { const n = (ps[id] && ps[id].name) || ''; if (names[id] !== n) { names[id] = n; changed = true; } });
+        if (changed) { App.render(); App.modal.refreshMeta(); }
+      } catch (e) { /* 이름을 못 가져와도 화면은 그대로 */ }
+      resolving = false;
+      if (pendingIds.size) App.people.refresh([]);
+    }
+  };
+
+  /* ---------- 파일 저장 ---------- */
+  App.saveFile = async function (filename, data, mime) {
+    const dl = await claude.use('downloads');
+    if (!dl) { App.ui.alert('이 화면에서는 파일을 내려받을 수 없습니다. claude.ai에서 페이지를 열어 다시 시도하세요.'); return false; }
+    try {
+      await dl.save({ filename, data: data instanceof Blob ? data : new Blob([data], { type: mime || 'application/octet-stream' }) });
+      return true;
+    } catch (e) {
+      const code = e && e.code;
+      if (code === 'declined') return false;
+      if (code === 'rate_limited') { App.toast('이미 저장 창이 열려 있습니다. 잠시 후 다시 시도하세요.'); return false; }
+      if (code === 'host_unavailable') { App.ui.alert('이 앱에서는 파일을 저장할 수 없습니다. 브라우저나 PC에서 페이지를 열어 내려받으세요.'); return false; }
+      App.ui.alert('파일을 내려받지 못했습니다.\n\n' + ((e && e.message) || code || e));
+      return false;
+    }
+  };
+
+  /* ---------- 연결 상태 안내 ---------- */
+  function setBanner(text, kind) {
+    const b = $('storageWarning');
+    if (!b) return;
+    b.hidden = !text;
+    b.className = 'banner ' + (kind === 'info' ? 'banner-info' : 'banner-warn');
+    b.textContent = text || '';
+  }
+
+  /* ---------- 최근 변경 ---------- */
+  function fmt(iso) {
+    const d = new Date(iso); if (isNaN(d)) return '';
+    const p = n => String(n).padStart(2, '0');
+    const today = new Date();
+    const sameDay = d.toDateString() === today.toDateString();
+    return sameDay ? `오늘 ${p(d.getHours())}:${p(d.getMinutes())}` : `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  App.renderExtras = function (list) {
+    // 이름 조회 대상
+    const ids = new Set();
+    list.forEach(p => { if (p.updatedBy) ids.add(p.updatedBy); if (p.createdBy) ids.add(p.createdBy); (p.history || []).forEach(h => h.by && ids.add(h.by)); });
+    App.people.refresh([...ids]);
+
+    // 연결 상태
+    const st = App.sharedState;
+    if (st === 'offline') setBanner('공유 저장소에 연결할 수 없습니다. claude.ai에 로그인한 상태로 이 페이지를 열어야 동료와 같은 데이터를 볼 수 있습니다.');
+    else if (st === 'slow') setBanner('공유 데이터에 아직 연결되지 않았습니다. 네트워크를 확인하세요. 연결되면 자동으로 표시됩니다.');
+    else if (st === 'error') setBanner('공유 데이터 연결이 끊겼습니다. 페이지를 새로 고쳐 주세요. ' + (App.sharedError || ''));
+    else if (st === 'live' && !App.perm.write) setBanner('보기 전용으로 열었습니다. 프로젝트를 등록하거나 고치려면 페이지 소유자에게 편집 권한을 요청하세요.', 'info');
+    else setBanner('');
+
+    // 최근 변경 5건
+    const box = $('recentChanges');
+    if (!box) return;
+    const recent = list.filter(p => p.updatedAt).slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 5);
+    if (!recent.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<span class="recent-title">최근 변경</span>` + recent.map(p => {
+      const h = (p.history || []).slice(-1)[0] || {};
+      const who = App.people.name(p.updatedBy) || '알 수 없는 사용자';
+      return `<button type="button" class="recent-item" data-id="${esc(p.id)}" title="${esc(h.fields && h.fields.length ? h.fields.join(', ') : '')}">
+        <b>${esc(who)}</b> ${esc(h.action || '수정')} · <span class="pn">${esc(p.name)}</span> <span class="muted">${esc(fmt(p.updatedAt))}</span></button>`;
+    }).join('');
+  };
+
+  /* ---------- 접속자·권한 ---------- */
+  App.afterLoad = async function () {
+    user = await claude.use('user');
+    const dbOk = App.store.isPersistent();
+    let canWrite = null, admin = false, me = null;
+    if (user) {
+      canWrite = await user.can('data.write');
+      admin = (await user.canEdit()) || (await user.isOwner());
+      me = await user.me();
+    }
+    // can() 이 null 이면 판단 보류 → 편집을 허용하고 실제 저장 결과로 판단
+    App.perm.write = dbOk && canWrite !== false;
+    App.perm.admin = dbOk && App.perm.write && admin;
+
+    const chip = $('meChip');
+    if (chip && me) {
+      chip.hidden = false;
+      chip.querySelector('img').src = me.avatarUrl;
+      chip.querySelector('span').textContent = (me.name || '나') + (App.perm.admin ? ' · 관리' : App.perm.write ? ' · 편집' : ' · 보기');
+    }
+    App.applyPermissions();
+  };
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.recent-item');
+    if (b) App.modal.open(b.dataset.id);
+  });
+})();
+
+/* ===== js/app.js ===== */
+/* 앱 초기화 및 전체 재렌더 */
+(function () {
+  const K = App.calc;
+
+  App.state = {
+    filters: { search: '', owner: '', type: '', status: '', source: '', flag: '' },
+    sort: { key: 'id', dir: 'asc' },
+    page: 1,
+    lastFiltered: []
+  };
+
+  /** 권한: 로컬 실행은 모두 허용. 공유 페이지에서는 shared-boot.js 가 바꾼다 */
+  App.perm = App.perm || { write: true, admin: true };
+
+  App.render = function () {
+    const today = K.todayStr();
+    const enriched = App.store.all().map(p => K.enrich(p, today));
+    App.dashboard.render(enriched);
+    App.typeAnalysis.render(enriched);
+    App.table.render(enriched);
+
+    const all = App.store.all();
+    const samples = all.filter(p => p.isSample).length;
+    const badge = document.getElementById('dataModeBadge');
+    badge.className = 'badge ' + (samples ? 'badge-sample' : 'badge-real');
+    badge.textContent = samples ? `샘플 ${samples}건 · 실제 ${all.length - samples}건` : `실제 데이터 ${all.length}건`;
+    if (App.renderExtras) App.renderExtras(enriched);
+  };
+
+  /** 유형/상태 카드·차트 클릭 → 하단 목록 필터 */
+  App.filterBy = function (f) {
+    Object.assign(App.state.filters, f);
+    App.state.page = 1;
+    App.table.syncControls();
+    App.render();
+    document.getElementById('sec-list').scrollIntoView();
+  };
+
+  let toastTimer;
+  App.toast = function (msg, ms) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms || 2600);
+  };
+
+  /** 권한에 따라 버튼 표시 */
+  App.applyPermissions = function () {
+    const $ = id => document.getElementById(id);
+    const w = App.perm.write, a = App.perm.admin;
+    ['btnAdd', 'btnImport', 'btnRestore'].forEach(id => { if ($(id)) $(id).hidden = !w; });
+    if ($('btnDataMenu')) $('btnDataMenu').closest('.dropdown').hidden = !w;
+    document.querySelectorAll('#dataMenu [data-admin]').forEach(b => { b.hidden = !a; });
+    App.render();
+  };
+
+  async function loadSamples() {
+    const all = App.store.all(), samples = all.filter(p => p.isSample).length;
+    const msg = samples
+      ? `기존 샘플 ${samples}건을 지우고 새 샘플 100건을 넣습니다. 실제 데이터 ${all.length - samples}건은 그대로 둡니다.`
+      : `연습용 샘플 프로젝트 100건을 넣습니다. 샘플은 "샘플" 표시가 붙고, 나중에 [샘플 데이터만 삭제]로 한 번에 지울 수 있습니다.`;
+    if (!await App.ui.confirm(msg, { ok: '샘플 넣기', title: '샘플 데이터' })) return;
+    try { await App.store.resetSamples(); App.toast('샘플 100건을 넣었습니다.'); }
+    catch (e) { App.ui.alert('샘플을 넣지 못했습니다.\n\n' + ((e && e.message) || e)); }
+  }
+  App.loadSamples = loadSamples;
+
+  function initActions() {
+    const $ = id => document.getElementById(id);
+    $('btnAdd').addEventListener('click', () => App.modal.open());
+    $('btnExcel').addEventListener('click', async () => {
+      const f = App.state.filters;
+      const filtered = Object.values(f).some(v => v);
+      let useFiltered = false;
+      if (filtered) {
+        const v = await App.ui.choose(`어떤 범위를 내려받을까요?`, [
+          { label: `전체 ${App.store.all().length}건`, value: 'all' },
+          { label: `현재 필터 결과 ${App.state.lastFiltered.length}건`, value: 'filtered', primary: true }
+        ], '엑셀 다운로드');
+        if (!v) return;
+        useFiltered = v === 'filtered';
+      }
+      const list = useFiltered ? App.state.lastFiltered : App.store.all().map(p => K.enrich(p));
+      App.io.exportExcel(list, useFiltered ? '필터' : '전체');
+    });
+    $('btnBackup').addEventListener('click', App.io.backup);
+    $('btnRestore').addEventListener('click', () => $('fileRestore').click());
+    $('fileRestore').addEventListener('change', e => {
+      if (e.target.files[0]) App.io.restoreFromFile(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    // 목록이 비었을 때의 시작 버튼
+    $('tableBody').addEventListener('click', e => {
+      const b = e.target.closest('[data-start]'); if (!b) return;
+      e.stopPropagation();
+      if (b.dataset.start === 'import') $('fileImport').click();
+      else if (b.dataset.start === 'samples') loadSamples();
+    });
+
+    const menu = $('dataMenu');
+    $('btnDataMenu').addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; });
+    document.addEventListener('click', () => { menu.hidden = true; });
+    menu.addEventListener('click', async e => {
+      const act = e.target.dataset.act; if (!act) return;
+      menu.hidden = true;
+      const all = App.store.all(), samples = all.filter(p => p.isSample).length;
+      try {
+        if (act === 'deleteSamples') {
+          if (!samples) return App.toast('삭제할 샘플 데이터가 없습니다.');
+          if (await App.ui.confirm(`샘플 데이터 ${samples}건을 삭제합니다. 실제 데이터 ${all.length - samples}건은 그대로 둡니다.`, { ok: '샘플 삭제', danger: true })) {
+            App.toast(`샘플 ${await App.store.removeSamples()}건을 삭제했습니다.`);
+          }
+        } else if (act === 'resetSamples') {
+          await loadSamples();
+        } else if (act === 'deleteAll') {
+          if (await App.ui.confirm(`전체 ${all.length}건을 삭제합니다. 되돌릴 수 없습니다.\n필요하면 먼저 JSON 백업을 받으세요.`, { ok: '전체 삭제', danger: true, title: '전체 데이터 삭제' })) {
+            await App.store.clear(); App.toast('전체 데이터를 삭제했습니다.');
+          }
+        }
+      } catch (err) {
+        App.ui.alert('작업을 끝내지 못했습니다.\n\n' + ((err && err.message) || err));
+      }
+    });
+  }
+
+  async function boot() {
+    document.getElementById('todayLabel').textContent = '기준일 ' + K.todayStr();
+    if (typeof Chart === 'undefined') console.warn('Chart.js 로드 실패 — 차트 없이 동작합니다.');
+
+    App.table.init();
+    App.typeAnalysis.init();
+    App.modal.init();
+    App.importer.init();
+    initActions();
+    App.store.onChange(App.render);
+    App.render();
+
+    const res = await App.store.load();
+    if (!App.store.isPersistent()) document.getElementById('storageWarning').hidden = false;
+    if (App.afterLoad) await App.afterLoad(res);
+    App.render();
+    if (res && res.firstRun) App.toast('샘플 프로젝트 100건을 불러왔습니다. (샘플 배지로 구분)');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>

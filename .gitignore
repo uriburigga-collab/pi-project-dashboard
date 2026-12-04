@@ -1,0 +1,7 @@
+# 로컬 설정
+.claude/
+# 테스트용 빌드 결과(가짜 claude 포함)
+shared/dist/pi-shared.test.html
+# 엑셀 임시 파일
+~$*
+Thumbs.db
